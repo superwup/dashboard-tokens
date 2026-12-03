@@ -3,32 +3,59 @@ import { CONVERSATIONS } from './data/generate.ts'
 import { Sidebar, type Route } from './components/Sidebar.tsx'
 import { useDemoState } from './hooks/useDemoState.ts'
 import { useTheme } from './hooks/useTheme.ts'
+import { useConsoleState } from './state/console.ts'
 import { Conversations } from './screens/Conversations.tsx'
 import { Overview } from './screens/Overview.tsx'
+import { AgentSettings, KnowledgeBase } from './screens/OutOfScope.tsx'
 import styles from './App.module.css'
 
-const WAITING = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').length
+const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').map((c) => c.id)
 
-function routeFromHash(): Route {
-  return window.location.hash.startsWith('#/conversations') ? 'conversations' : 'overview'
+/** Routes live in the hash, so the site works on GitHub Pages: #/ and #/conversations/C-48213. */
+function parseHash(): { route: Route; id?: string } {
+  const [, page, id] = window.location.hash.split('/')
+  if (page === 'conversations') return { route: 'conversations', id: id || undefined }
+  if (page === 'knowledge' || page === 'settings') return { route: page }
+  return { route: 'overview' }
 }
 
 export function App() {
-  const [route, setRoute] = useState<Route>(routeFromHash)
+  const [location, setLocation] = useState(parseHash)
   const [demo, setDemo] = useDemoState()
-  const { theme, toggle } = useTheme()
+  const { theme, change } = useTheme()
+  const { decisions, threshold } = useConsoleState()
 
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash())
+    const onHash = () => setLocation(parseHash())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  const select = (id?: string) => {
+    window.location.hash = id ? `#/conversations/${id}` : '#/conversations'
+  }
+  const needsDecision = WAITING_IDS.filter((id) => !decisions[id]).length
+
   return (
     <div className={styles.app}>
-      <Sidebar route={route} queueCount={demo === 'live' ? WAITING : undefined} demo={demo} onDemoChange={setDemo} theme={theme} onThemeToggle={toggle} />
+      <Sidebar
+        route={location.route}
+        decisionCount={demo === 'live' ? needsDecision : undefined}
+        footnote={
+          location.route === 'conversations'
+            ? { label: 'Handover threshold', value: `Below ${threshold}% confidence, a person decides` }
+            : { label: 'Agent status', value: 'Live · policy v3.2', live: true }
+        }
+        demo={demo}
+        onDemoChange={setDemo}
+        theme={theme}
+        onThemeChange={change}
+      />
       <main className={styles.main}>
-        {route === 'overview' ? <Overview demo={demo} /> : <Conversations />}
+        {location.route === 'overview' && <Overview demo={demo} />}
+        {location.route === 'conversations' && <Conversations demo={demo} selectedId={location.id} onSelect={select} />}
+        {location.route === 'knowledge' && <KnowledgeBase />}
+        {location.route === 'settings' && <AgentSettings threshold={threshold} />}
       </main>
     </div>
   )

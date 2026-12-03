@@ -15,11 +15,14 @@ export function useTheme() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
-  const toggle = () =>
-    setTheme((current) => {
-      const next = current === 'dark' ? 'light' : 'dark'
-      localStorage.setItem(KEY, next)
-      return next
-    })
-  return { theme, toggle }
+  const change = (next: Theme) => {
+    if (next === theme) return
+    // A short cross-fade between themes; skipped when the visitor asks for less motion.
+    const root = document.documentElement
+    root.classList.add('theming')
+    window.setTimeout(() => root.classList.remove('theming'), 650)
+    localStorage.setItem(KEY, next)
+    setTheme(next)
+  }
+  return { theme, change }
 }

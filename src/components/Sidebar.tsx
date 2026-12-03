@@ -1,18 +1,21 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
 import type { Theme } from '../hooks/useTheme.ts'
-import { ChatIcon, MoonIcon, OverviewIcon, SidebarIcon } from './Icons.tsx'
+import { BookIcon, ChatIcon, MoonIcon, OverviewIcon, SidebarIcon, SlidersIcon, SunIcon } from './Icons.tsx'
 import styles from './Sidebar.module.css'
 
-export type Route = 'overview' | 'conversations'
+export type Route = 'overview' | 'conversations' | 'knowledge' | 'settings'
 
 interface SidebarProps {
   route: Route
-  queueCount?: number
+  /** Conversations waiting for the supervisor's decision. */
+  decisionCount?: number
+  /** The box at the bottom of the menu: agent status, or the hand-off rule. */
+  footnote: { label: string; value: string; live?: boolean }
   demo: DemoState
   onDemoChange: (state: DemoState) => void
   theme: Theme
-  onThemeToggle: () => void
+  onThemeChange: (theme: Theme) => void
 }
 
 const DEMO_LABEL: Record<DemoState, string> = {
@@ -52,19 +55,19 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
         {count ? (
           <span className={styles.count}>
             {count}
-            <span className="visually-hidden"> waiting for a person</span>
+            <span className="visually-hidden"> need your decision</span>
           </span>
         ) : null}
         <span aria-hidden="true" className={styles.tooltip}>
           {label}
-          {count ? ` · ${count} waiting` : ''}
+          {count ? ` · ${count} to decide` : ''}
         </span>
       </a>
     </li>
   )
 }
 
-export function Sidebar({ route, queueCount, demo, onDemoChange, theme, onThemeToggle }: SidebarProps) {
+export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const toggle = () =>
     setCollapsed((c) => {
@@ -97,30 +100,41 @@ export function Sidebar({ route, queueCount, demo, onDemoChange, theme, onThemeT
 
       <ul className={styles.links}>
         <NavLink href="#/" current={route === 'overview'} icon={<OverviewIcon />} label="Overview" />
-        <NavLink href="#/conversations" current={route === 'conversations'} icon={<ChatIcon />} label="Conversations" count={queueCount} />
+        <NavLink href="#/conversations" current={route === 'conversations'} icon={<ChatIcon />} label="Conversations" count={decisionCount} />
+        <NavLink href="#/knowledge" current={route === 'knowledge'} icon={<BookIcon />} label="Knowledge base" />
+        <NavLink href="#/settings" current={route === 'settings'} icon={<SlidersIcon />} label="Agent settings" />
       </ul>
 
       <div className={styles.footer}>
         <div className={styles.status} tabIndex={isCollapsed ? 0 : undefined}>
-          <span className={styles.statusLabel}>Agent status</span>
+          <span className={styles.statusLabel}>{footnote.label}</span>
           <span className={styles.statusValue}>
-            <span aria-hidden="true" className={styles.dot} />
-            <span className={styles.label}>Live · policy v3.2</span>
+            <span aria-hidden="true" className={footnote.live ? styles.dot : styles.ruleDot} />
+            <span className={styles.label}>{footnote.value}</span>
           </span>
           <span aria-hidden="true" className={styles.tooltip}>
-            Agent live · policy v3.2
+            {footnote.label}: {footnote.value}
           </span>
         </div>
-        <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={onThemeToggle} className={styles.themeSwitch}>
-          <span className={styles.themeIcon}>
+        <div role="group" aria-label="Theme" className={styles.themeSeg}>
+          <button type="button" aria-pressed={theme === 'light'} onClick={() => onThemeChange('light')} className={styles.segOpt}>
+            <SunIcon />
+            Light
+          </button>
+          <button type="button" aria-pressed={theme === 'dark'} onClick={() => onThemeChange('dark')} className={styles.segOpt}>
             <MoonIcon />
-          </span>
-          <span className={styles.label}>Dark theme</span>
-          <span aria-hidden="true" className={styles.track}>
-            <span className={styles.thumb} />
-          </span>
+            Dark
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          className={styles.themeMini}
+        >
+          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
           <span aria-hidden="true" className={styles.tooltip}>
-            Dark theme: {theme === 'dark' ? 'on' : 'off'}
+            Theme: {theme === 'dark' ? 'dark' : 'light'}
           </span>
         </button>
         <label className={styles.demo}>
