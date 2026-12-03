@@ -84,8 +84,9 @@ function buckets(list: Conversation[], from: number, days: number): ChartBucket[
 
 export function computeOverview(all: Conversation[], period: Period): Overview {
   const days = PERIOD_DAYS[period]
+  // Calendar days: "7 days" is today and the six days before it.
   const end = NOW.getTime()
-  const start = end - days * DAY
+  const start = new Date(NOW).setUTCHours(0, 0, 0, 0) - (days - 1) * DAY
   const prevStart = start - days * DAY
   const inRange = (c: Conversation, a: number, b: number) => {
     const t = Date.parse(c.startedAt)

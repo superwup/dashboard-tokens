@@ -52,7 +52,7 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
         {count ? (
           <span className={styles.count}>
             {count}
-            <span className="visually-hidden"> waiting for a human</span>
+            <span className="visually-hidden"> waiting for a person</span>
           </span>
         ) : null}
         <span aria-hidden="true" className={styles.tooltip}>

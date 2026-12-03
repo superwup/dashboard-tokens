@@ -80,7 +80,7 @@ export function Overview({ demo }: OverviewProps) {
           </div>
 
           <Card
-            title="Waiting for a human"
+            title="Waiting for a person"
             description="Oldest first. Confidence shows how sure the agent was before it handed over."
             action={
               <a href="#/conversations" className={styles.seeAll}>
