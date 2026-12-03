@@ -41,6 +41,12 @@
 .customer {
   display: block;
   font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.customer:hover {
+  text-decoration: underline;
 }
 
 .plan {

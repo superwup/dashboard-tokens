@@ -28,7 +28,9 @@ export function HandoffQueue({ queue }: { queue: Conversation[] }) {
           {queue.map((c) => (
             <tr key={c.id}>
               <td>
-                <span className={styles.customer}>{c.customer.name}</span>
+                <a href={`#/conversations/${c.id}`} className={styles.customer}>
+                  {c.customer.name}
+                </a>
                 <span className={styles.plan}>
                   {c.customer.plan} plan{c.customer.seats > 1 ? ` · ${c.customer.seats} seats` : ''}
                 </span>
