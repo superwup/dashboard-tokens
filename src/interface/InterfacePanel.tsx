@@ -9,12 +9,14 @@ interface InterfacePanelProps {
   tone: Theme
   prefs: UiPrefs
   isDefault: boolean
+  unsaved: boolean
   onSet: (key: UiKey, value: string) => void
   onReset: () => void
+  onSave: () => void
   onClose: () => void
 }
 
-export function InterfacePanel({ tone, prefs, isDefault, onSet, onReset, onClose }: InterfacePanelProps) {
+export function InterfacePanel({ tone, prefs, isDefault, unsaved, onSet, onReset, onSave, onClose }: InterfacePanelProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -64,9 +66,21 @@ export function InterfacePanel({ tone, prefs, isDefault, onSet, onReset, onClose
         </section>
       ))}
 
-      <button type="button" onClick={onReset} disabled={isDefault} className={styles.reset}>
-        Reset to defaults
-      </button>
+      {/* Fixed at the bottom of the panel: changes show at once, and are kept once saved. */}
+      <div className={styles.bar}>
+        <span role="status" className={styles.saveState}>
+          <span aria-hidden="true" className={unsaved ? styles.dotUnsaved : styles.dotSaved} />
+          {unsaved ? 'Unsaved changes' : 'All changes saved'}
+        </span>
+        <div className={styles.barActions}>
+          <button type="button" onClick={onReset} disabled={isDefault} className={styles.reset}>
+            Reset
+          </button>
+          <button type="button" onClick={onSave} disabled={!unsaved} className={styles.save}>
+            Save
+          </button>
+        </div>
+      </div>
     </aside>
   )
 }

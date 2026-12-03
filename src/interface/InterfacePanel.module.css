@@ -12,7 +12,7 @@
   position: sticky;
   top: 0;
   overflow-y: auto;
-  padding: var(--space-5) 20px;
+  padding: var(--space-5) 20px 0;
   background: var(--color-surface);
   color: var(--color-text);
   border-right: 1px solid var(--color-border);
@@ -145,14 +145,63 @@
   box-shadow: 0 0 0 1px var(--color-border);
 }
 
-.reset {
+/* Save bar: sticks to the bottom of the panel while its content scrolls. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  margin: auto -20px 0;
+  padding: var(--space-3) 20px var(--space-4);
+  background: inherit;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.saveState {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.dotSaved,
+.dotUnsaved {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.dotUnsaved {
+  background: var(--color-handoff);
+}
+
+.barActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.reset,
+.save {
+  flex: 1 1 0;
   min-height: 40px;
   font-size: 13px;
   font-weight: var(--font-weight-semibold);
 }
 
-.reset:disabled {
-  opacity: 0.5;
+.save {
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--color-text);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.reset:disabled,
+.save:disabled {
+  opacity: 0.45;
   cursor: default;
 }
 
