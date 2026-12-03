@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
-import { ChatIcon, OverviewIcon, SidebarIcon } from './Icons.tsx'
+import type { Theme } from '../hooks/useTheme.ts'
+import { ChatIcon, MoonIcon, OverviewIcon, SidebarIcon } from './Icons.tsx'
 import styles from './Sidebar.module.css'
 
 export type Route = 'overview' | 'conversations'
@@ -10,6 +11,8 @@ interface SidebarProps {
   queueCount?: number
   demo: DemoState
   onDemoChange: (state: DemoState) => void
+  theme: Theme
+  onThemeToggle: () => void
 }
 
 const DEMO_LABEL: Record<DemoState, string> = {
@@ -61,7 +64,7 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
   )
 }
 
-export function Sidebar({ route, queueCount, demo, onDemoChange }: SidebarProps) {
+export function Sidebar({ route, queueCount, demo, onDemoChange, theme, onThemeToggle }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const toggle = () =>
     setCollapsed((c) => {
@@ -108,6 +111,18 @@ export function Sidebar({ route, queueCount, demo, onDemoChange }: SidebarProps)
             Agent live · policy v3.2
           </span>
         </div>
+        <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={onThemeToggle} className={styles.themeSwitch}>
+          <span className={styles.themeIcon}>
+            <MoonIcon />
+          </span>
+          <span className={styles.label}>Dark theme</span>
+          <span aria-hidden="true" className={styles.track}>
+            <span className={styles.thumb} />
+          </span>
+          <span aria-hidden="true" className={styles.tooltip}>
+            Dark theme: {theme === 'dark' ? 'on' : 'off'}
+          </span>
+        </button>
         <label className={styles.demo}>
           <span className={styles.statusLabel}>Demo: interface state</span>
           <select value={demo} onChange={(e) => onDemoChange(e.target.value as DemoState)} className={styles.select}>

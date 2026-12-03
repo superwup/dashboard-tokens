@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { DemoState } from '../data/api.ts'
 import type { Period } from '../data/types.ts'
 import { useOverview } from '../hooks/useOverview.ts'
@@ -14,10 +14,9 @@ import styles from './Overview.module.css'
 
 interface OverviewProps {
   demo: DemoState
-  headerExtra: ReactNode
 }
 
-export function Overview({ demo, headerExtra }: OverviewProps) {
+export function Overview({ demo }: OverviewProps) {
   const [period, setPeriod] = useState<Period>('30d')
   const { load, retry } = useOverview(period, demo)
 
@@ -30,7 +29,6 @@ export function Overview({ demo, headerExtra }: OverviewProps) {
         </div>
         <div className={styles.controls}>
           <PeriodPicker value={period} onChange={setPeriod} />
-          {headerExtra}
         </div>
       </header>
 

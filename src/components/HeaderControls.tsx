@@ -1,6 +1,4 @@
-import type { Theme } from '../hooks/useTheme.ts'
 import type { Period } from '../data/types.ts'
-import { MoonIcon, SunIcon } from './Icons.tsx'
 import styles from './HeaderControls.module.css'
 
 const PERIODS: [Period, string][] = [
@@ -18,15 +16,5 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
         </button>
       ))}
     </div>
-  )
-}
-
-export function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
-  const dark = theme === 'dark'
-  return (
-    <button type="button" onClick={onToggle} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} className={styles.toggle}>
-      {dark ? <SunIcon /> : <MoonIcon />}
-      {dark ? 'Light' : 'Dark'}
-    </button>
   )
 }

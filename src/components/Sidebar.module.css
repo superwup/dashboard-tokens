@@ -40,7 +40,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding-left: var(--space-2);
+  padding-left: var(--space-1);
   min-width: 0;
 }
 
@@ -68,6 +68,12 @@
   flex-direction: column;
   min-width: 0;
   white-space: nowrap;
+}
+
+.brandName,
+.brandSub {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brandName {
@@ -215,6 +221,75 @@
   font-size: var(--font-size-s);
 }
 
+/* Theme switch, at the bottom of the menu. */
+.themeSwitch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+  text-align: left;
+  cursor: pointer;
+}
+
+.themeSwitch:hover {
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+}
+
+.themeIcon {
+  display: grid;
+  place-items: center;
+}
+
+.track {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+  transition: background 160ms ease;
+}
+
+.thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 20%);
+  transition: translate 160ms ease;
+}
+
+.themeSwitch[aria-checked='true'] .track {
+  background: var(--color-accent);
+}
+
+.themeSwitch[aria-checked='true'] .thumb {
+  translate: 14px 0;
+}
+
+.sidebar[data-collapsed] .themeSwitch {
+  justify-content: center;
+  padding: 0;
+}
+
+.sidebar[data-collapsed] .track {
+  display: none;
+}
+
+.sidebar[data-collapsed] .themeSwitch[aria-checked='true'] {
+  color: var(--color-accent);
+}
+
 /* Collapsed: icons only. Labels stay in the page for screen readers. */
 .sidebar[data-collapsed] .brandText,
 .sidebar[data-collapsed] .label,
@@ -261,7 +336,7 @@
   pointer-events: none;
 }
 
-.sidebar[data-collapsed] :is(.link, .status, .toggle):is(:hover, :focus-visible) .tooltip,
+.sidebar[data-collapsed] :is(.link, .status, .toggle, .themeSwitch):is(:hover, :focus-visible) .tooltip,
 .sidebar:not([data-collapsed]) .toggle:is(:hover, :focus-visible) .tooltip {
   display: block;
 }

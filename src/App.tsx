@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { CONVERSATIONS } from './data/generate.ts'
-import { ThemeToggle } from './components/HeaderControls.tsx'
 import { Sidebar, type Route } from './components/Sidebar.tsx'
 import { useDemoState } from './hooks/useDemoState.ts'
 import { useTheme } from './hooks/useTheme.ts'
@@ -25,13 +24,11 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const themeToggle = <ThemeToggle theme={theme} onToggle={toggle} />
-
   return (
     <div className={styles.app}>
-      <Sidebar route={route} queueCount={demo === 'live' ? WAITING : undefined} demo={demo} onDemoChange={setDemo} />
+      <Sidebar route={route} queueCount={demo === 'live' ? WAITING : undefined} demo={demo} onDemoChange={setDemo} theme={theme} onThemeToggle={toggle} />
       <main className={styles.main}>
-        {route === 'overview' ? <Overview demo={demo} headerExtra={themeToggle} /> : <Conversations headerExtra={themeToggle} />}
+        {route === 'overview' ? <Overview demo={demo} /> : <Conversations />}
       </main>
     </div>
   )
