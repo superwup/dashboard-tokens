@@ -1,0 +1,82 @@
+{
+  "$description": "Semantic colors for the high contrast theme: darker page, off-white cards, stronger borders and text.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.contrast.bg}",
+      "$description": "Page background"
+    },
+    "surface": {
+      "$value": "{color.contrast.surface}",
+      "$description": "Cards, panels, sidebar"
+    },
+    "surface-raised": {
+      "$value": "{color.contrast.raised}",
+      "$description": "Inset areas, tracks, skeletons"
+    },
+    "border": {
+      "$value": "{color.contrast.border}",
+      "$description": "Dividers and card outlines"
+    },
+    "text": {
+      "$value": "{color.contrast.text}",
+      "$description": "Primary text"
+    },
+    "text-muted": {
+      "$value": "{color.contrast.muted}",
+      "$description": "Secondary text and labels (4.5:1 on surface)"
+    },
+    "accent": {
+      "$value": "{color.contrast.blue}",
+      "$description": "Work done by the agent; links; focus"
+    },
+    "accent-soft": {
+      "$value": "{color.contrast.blue-soft}",
+      "$description": "Selected navigation, accent backgrounds"
+    },
+    "handoff": {
+      "$value": "{color.contrast.orange}",
+      "$description": "Work handed to a human; needs attention"
+    },
+    "handoff-soft": {
+      "$value": "{color.contrast.orange-soft}",
+      "$description": "Background of hand-off badges"
+    },
+    "neutral": {
+      "$value": "{color.contrast.gray}",
+      "$description": "Abandoned or inactive"
+    },
+    "danger": {
+      "$value": "{color.contrast.red}",
+      "$description": "Errors"
+    },
+    "danger-soft": {
+      "$value": "{color.contrast.red-soft}",
+      "$description": "Error backgrounds"
+    },
+    "success": {
+      "$value": "{color.contrast.green}",
+      "$description": "Positive change, healthy status"
+    },
+    "success-soft": {
+      "$value": "{color.contrast.green-soft}",
+      "$description": "Success backgrounds"
+    },
+    "brand": {
+      "$value": "{color.gray.900}",
+      "$description": "Comptoir mark: black square"
+    },
+    "on-brand": {
+      "$value": "{color.white}",
+      "$description": "Letter on the brand mark"
+    },
+    "tooltip": {
+      "$value": "{color.contrast.text}",
+      "$description": "Tooltip background"
+    },
+    "on-tooltip": {
+      "$value": "{color.white}",
+      "$description": "Tooltip text"
+    }
+  }
+}

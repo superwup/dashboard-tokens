@@ -23,6 +23,7 @@ export function App() {
   const [location, setLocation] = useState(parseHash)
   const [demo, setDemo] = useDemoState()
   const { theme, change } = useTheme()
+  const [uiOpen, setUiOpen] = useState(false)
   const { decisions, threshold } = useConsoleState()
 
   useEffect(() => {
@@ -50,6 +51,8 @@ export function App() {
         onDemoChange={setDemo}
         theme={theme}
         onThemeChange={change}
+        uiOpen={uiOpen}
+        onUiToggle={() => setUiOpen((o) => !o)}
       />
       <main className={styles.main}>
         {location.route === 'overview' && <Overview demo={demo} />}

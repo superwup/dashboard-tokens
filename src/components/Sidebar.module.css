@@ -120,7 +120,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--size-touch);
+  min-height: var(--size-nav-item);
   padding: 0 var(--space-3);
   border-radius: var(--radius-s);
   color: var(--color-text-muted);
@@ -149,6 +149,26 @@
   position: relative;
   display: grid;
   place-items: center;
+}
+
+.icon svg {
+  width: var(--size-nav-icon);
+  height: var(--size-nav-icon);
+}
+
+/* The entry that opens the interface settings panel looks like a menu link. */
+.uiEntry {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.uiEntry[aria-expanded='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
 }
 
 .count {
@@ -228,7 +248,7 @@
   font-size: var(--font-size-s);
 }
 
-/* Theme choice, at the bottom of the menu: Light | Dark, or one icon when collapsed. */
+/* Theme choice, at the bottom of the menu: three icons, or one icon that cycles when collapsed. */
 .themeSeg {
   display: flex;
   padding: 3px;
@@ -238,6 +258,7 @@
 }
 
 .segOpt {
+  position: relative;
   flex: 1 1 0;
   display: flex;
   align-items: center;
@@ -255,6 +276,31 @@
     background-color 0.25s cubic-bezier(0.65, 0, 0.35, 1),
     color 0.25s cubic-bezier(0.65, 0, 0.35, 1),
     box-shadow 0.25s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.segOpt:hover {
+  color: var(--color-text);
+}
+
+.segTip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 10;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--color-tooltip);
+  color: var(--color-on-tooltip);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.segOpt:is(:hover, :focus-visible) .segTip {
+  display: block;
 }
 
 .segOpt[aria-pressed='true'] {
@@ -347,6 +393,40 @@
   right: 0;
   top: calc(100% + var(--space-1));
   translate: none;
+}
+
+/* Side menu presets from the interface settings panel (data attributes on <html>). */
+:global(html[data-side-tone='page']) .sidebar {
+  background: var(--color-bg);
+}
+
+:global(html[data-side-tone='dark']) .sidebar {
+  --color-surface: var(--side-dark-surface);
+  --color-surface-raised: var(--side-dark-raised);
+  --color-border: var(--side-dark-border);
+  --color-text: var(--side-dark-text);
+  --color-text-muted: var(--side-dark-muted);
+  --color-accent-soft: var(--side-dark-accent-soft);
+  --color-bg: var(--side-dark-surface);
+  --color-tooltip: var(--side-dark-text);
+  --color-on-tooltip: var(--side-dark-surface);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+:global(html[data-side-tone='dark']) .logo {
+  box-shadow: inset 0 0 0 1px var(--side-dark-logo-ring);
+}
+
+:global(html[data-side-active='bar']) .link[aria-current='page'] {
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+:global(html[data-side-active='text']) .link[aria-current='page'] {
+  background: transparent;
+  color: var(--color-accent);
 }
 
 /* Narrow screens: the menu becomes a bar at the top. */

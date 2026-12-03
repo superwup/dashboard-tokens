@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
-import type { Theme } from '../hooks/useTheme.ts'
-import { BookIcon, ChatIcon, MoonIcon, OverviewIcon, SidebarIcon, SlidersIcon, SunIcon } from './Icons.tsx'
+import { NEXT_THEME, THEMES, THEME_LABEL, type Theme } from '../hooks/useTheme.ts'
+import { BookIcon, ChatIcon, ContrastIcon, MoonIcon, OverviewIcon, PaletteIcon, SidebarIcon, SlidersIcon, SunIcon } from './Icons.tsx'
 import styles from './Sidebar.module.css'
 
 export type Route = 'overview' | 'conversations' | 'knowledge' | 'settings'
@@ -16,6 +16,15 @@ interface SidebarProps {
   onDemoChange: (state: DemoState) => void
   theme: Theme
   onThemeChange: (theme: Theme) => void
+  /** Whether the interface settings panel is open. */
+  uiOpen: boolean
+  onUiToggle: () => void
+}
+
+const THEME_ICON: Record<Theme, ReactNode> = {
+  light: <SunIcon />,
+  contrast: <ContrastIcon />,
+  dark: <MoonIcon />,
 }
 
 const DEMO_LABEL: Record<DemoState, string> = {
@@ -67,7 +76,7 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
   )
 }
 
-export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange }: SidebarProps) {
+export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange, uiOpen, onUiToggle }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const toggle = () =>
     setCollapsed((c) => {
@@ -116,25 +125,35 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
             {footnote.label}: {footnote.value}
           </span>
         </div>
+        <button type="button" aria-expanded={uiOpen} onClick={onUiToggle} className={`${styles.link} ${styles.uiEntry}`}>
+          <span className={styles.icon}>
+            <PaletteIcon />
+          </span>
+          <span className={styles.label}>Interface settings</span>
+          <span aria-hidden="true" className={styles.tooltip}>
+            Interface settings
+          </span>
+        </button>
+        {/* Three themes, icons only; the name shows on hover and is read out by screen readers. */}
         <div role="group" aria-label="Theme" className={styles.themeSeg}>
-          <button type="button" aria-pressed={theme === 'light'} onClick={() => onThemeChange('light')} className={styles.segOpt}>
-            <SunIcon />
-            Light
-          </button>
-          <button type="button" aria-pressed={theme === 'dark'} onClick={() => onThemeChange('dark')} className={styles.segOpt}>
-            <MoonIcon />
-            Dark
-          </button>
+          {THEMES.map((t) => (
+            <button key={t} type="button" aria-pressed={theme === t} aria-label={THEME_LABEL[t]} onClick={() => onThemeChange(t)} className={styles.segOpt}>
+              {THEME_ICON[t]}
+              <span aria-hidden="true" className={styles.segTip}>
+                {THEME_LABEL[t]}
+              </span>
+            </button>
+          ))}
         </div>
         <button
           type="button"
-          onClick={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          onClick={() => onThemeChange(NEXT_THEME[theme])}
+          aria-label={`Theme: ${THEME_LABEL[theme]}. Switch to ${THEME_LABEL[NEXT_THEME[theme]]}`}
           className={styles.themeMini}
         >
-          {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+          {THEME_ICON[theme]}
           <span aria-hidden="true" className={styles.tooltip}>
-            Theme: {theme === 'dark' ? 'dark' : 'light'}
+            Theme: {THEME_LABEL[theme]}
           </span>
         </button>
         <label className={styles.demo}>

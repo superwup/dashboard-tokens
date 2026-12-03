@@ -18,6 +18,12 @@ const builds = [
     semanticOnly: true,
   },
   {
+    source: ['tokens/primitives/color.json', 'tokens/semantic/contrast.json'],
+    file: 'theme-contrast.css',
+    selector: '[data-theme="contrast"]',
+    semanticOnly: true,
+  },
+  {
     source: ['tokens/primitives/color.json', 'tokens/semantic/dark.json'],
     file: 'theme-dark.css',
     selector: '[data-theme="dark"]',

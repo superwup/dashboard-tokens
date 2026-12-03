@@ -38,6 +38,24 @@
       "700": { "$value": "#B42318" },
       "900": { "$value": "#3A1C1A" }
     },
+    "contrast": {
+      "$description": "Stronger greys and colours for the high contrast theme. Cards stay off-white (#F4F5F7), never pure white.",
+      "bg": { "$value": "#DFE3E9" },
+      "surface": { "$value": "#F4F5F7" },
+      "raised": { "$value": "#CED4DC" },
+      "border": { "$value": "#A3ACB9" },
+      "text": { "$value": "#07090C" },
+      "muted": { "$value": "#363D48" },
+      "blue": { "$value": "#1D3FB8" },
+      "blue-soft": { "$value": "#D3DDFA" },
+      "orange": { "$value": "#923C06" },
+      "orange-soft": { "$value": "#F6DCC6" },
+      "gray": { "$value": "#6E7683" },
+      "red": { "$value": "#931A10" },
+      "red-soft": { "$value": "#F8D5D0" },
+      "green": { "$value": "#11603A" },
+      "green-soft": { "$value": "#CBE8D7" }
+    },
     "green": {
       "100": { "$value": "#E3F4EA" },
       "300": { "$value": "#5BC98F" },

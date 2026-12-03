@@ -10,6 +10,11 @@
     "6": { "$value": "32px" },
     "7": { "$value": "48px" }
   },
+  "layout": {
+    "$type": "dimension",
+    "stack": { "$value": "24px", "$description": "Vertical space between blocks of a page" },
+    "inset-x": { "$value": "32px", "$description": "Horizontal page margin" }
+  },
   "radius": {
     "$type": "dimension",
     "s": { "$value": "6px" },
@@ -43,6 +48,19 @@
     "$type": "dimension",
     "touch": { "$value": "44px", "$description": "Minimum touch target" },
     "sidebar": { "$value": "240px" },
+    "nav-icon": { "$value": "18px", "$description": "Icon size in the side menu" },
+    "nav-item": { "$value": "44px", "$description": "Height of a side menu entry" },
     "sidebar-collapsed": { "$value": "72px", "$description": "Sidebar width when collapsed to icons" }
+  },
+  "side-dark": {
+    "$type": "color",
+    "$description": "Dark side menu, an interface settings preset. Same in every theme.",
+    "surface": { "$value": "#14171C" },
+    "raised": { "$value": "#252A33" },
+    "border": { "$value": "#2A2F38" },
+    "text": { "$value": "#E9EBEF" },
+    "muted": { "$value": "#A9B1BE" },
+    "accent-soft": { "$value": "#26304F" },
+    "logo-ring": { "$value": "#3A404B" }
   }
 }
