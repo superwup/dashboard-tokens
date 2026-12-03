@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { AgentPolicy, PolicyChange } from '../data/autonomy.ts'
 
 /** What a person decided on a conversation the agent handed over. */
 export type DecisionKind = 'approved' | 'edited' | 'taken_over' | 'sent_back'
@@ -25,9 +26,17 @@ export const DECISION_TEXT: Record<DecisionKind, string> = {
 export interface ConsoleState {
   decisions: Record<string, Decision>
   decide: (id: string, decision: Decision) => void
-  /** Below this confidence, the agent stops and a person decides. */
+  /** Below this confidence, the agent stops and a person decides (the threshold for product questions). */
   threshold: number
   setThreshold: (value: number) => void
+  /** What the agent may do on its own; changed only by someone on the team. */
+  policy: AgentPolicy
+  /** Shown in the menu, such as "v3.2"; each applied change adds 0.1. */
+  policyVersion: string
+  /** Newest first: your changes in this visit, then earlier ones by the team. */
+  changes: PolicyChange[]
+  applyPolicy: (next: AgentPolicy, what: string) => void
+  undoChange: (index: number) => void
 }
 
 export const ConsoleContext = createContext<ConsoleState | null>(null)

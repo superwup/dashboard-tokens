@@ -33,8 +33,7 @@
   color: var(--color-text);
 }
 
-.gaps,
-.rules {
+.gaps {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -42,8 +41,7 @@
   flex-direction: column;
 }
 
-.gap,
-.rule {
+.gap {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -53,14 +51,7 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.rule {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-}
-
-.gap:last-child,
-.rule:last-child {
+.gap:last-child {
   border-bottom: 0;
 }
 

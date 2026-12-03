@@ -8,7 +8,8 @@ import { useUiPrefs } from './interface/useUiPrefs.ts'
 import { useConsoleState } from './state/console.ts'
 import { Conversations } from './screens/Conversations.tsx'
 import { Overview } from './screens/Overview.tsx'
-import { AgentSettings, KnowledgeBase } from './screens/OutOfScope.tsx'
+import { AgentSettings } from './screens/AgentSettings.tsx'
+import { KnowledgeBase } from './screens/OutOfScope.tsx'
 import styles from './App.module.css'
 
 const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').map((c) => c.id)
@@ -30,7 +31,7 @@ export function App() {
   const [panelTone, setPanelTone] = useState<Theme | null>(null)
   const toggleUi = () => setPanelTone((t) => (t ? null : theme === 'dark' ? 'light' : 'dark'))
   const closeUi = useCallback(() => setPanelTone(null), [])
-  const { decisions, threshold } = useConsoleState()
+  const { decisions, threshold, policyVersion } = useConsoleState()
 
   useEffect(() => {
     const onHash = () => setLocation(parseHash())
@@ -52,7 +53,7 @@ export function App() {
         footnote={
           location.route === 'conversations'
             ? { label: 'Handover threshold', value: `Below ${threshold}% confidence, a person decides` }
-            : { label: 'Agent status', value: 'Live · policy v3.2', live: true }
+            : { label: 'Agent status', value: `Live · policy ${policyVersion}`, live: true }
         }
         demo={demo}
         onDemoChange={setDemo}
@@ -65,7 +66,7 @@ export function App() {
         {location.route === 'overview' && <Overview demo={demo} />}
         {location.route === 'conversations' && <Conversations demo={demo} selectedId={location.id} onSelect={select} />}
         {location.route === 'knowledge' && <KnowledgeBase />}
-        {location.route === 'settings' && <AgentSettings threshold={threshold} />}
+        {location.route === 'settings' && <AgentSettings />}
       </main>
     </div>
   )

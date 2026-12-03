@@ -1,0 +1,528 @@
+/* Agent settings: autonomy by action, its limits, the agent's identity and the change log. */
+.lede {
+  max-width: 720px;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+}
+
+.h2 {
+  font-size: var(--font-size-section);
+}
+
+.small {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-s);
+}
+
+.strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Fixed guarantees */
+.fixed {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.fixedHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-success);
+}
+
+.fixedHead h2 {
+  color: var(--color-text);
+}
+
+.guarantees {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+  font-size: var(--font-size-s);
+}
+
+.guarantees li {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+}
+
+/* Levels legend */
+.levelsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.levels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-2);
+}
+
+.level {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+}
+
+.levelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-s);
+}
+
+/* A small gauge: the more the agent may do alone, the fuller it is. */
+.meter {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-accent) var(--fill), var(--color-surface-raised) var(--fill));
+}
+
+/* Actions table and the detail beside it */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.actions {
+  flex: 3 1 720px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.actionsHead {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  font-size: var(--font-size-s);
+}
+
+.table th {
+  text-align: left;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.table :is(th, td):first-child {
+  padding-left: var(--space-4);
+  min-width: 200px;
+}
+
+.table :is(th, td):last-child {
+  padding-right: var(--space-4);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.row[aria-selected='true'] {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.actionName {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 36px;
+}
+
+.actionName .muted {
+  font-size: var(--font-size-xs);
+}
+
+.actionName:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.notApplied {
+  display: inline-block;
+  margin-top: var(--space-1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.risk {
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  min-width: 170px;
+}
+
+/* The five levels stay on one line, so the columns read as a scale. */
+.table .seg {
+  flex-wrap: nowrap;
+}
+
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-s);
+}
+
+.opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.opt:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.opt[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 14%);
+}
+
+.opt:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.detail {
+  flex: 1 1 340px;
+  max-width: 420px;
+  min-width: 0;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--font-size-s);
+  position: sticky;
+  top: var(--space-4);
+}
+
+.detailTitle {
+  font-size: var(--font-size-l);
+}
+
+.levelBox {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--color-accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cap {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-s);
+  line-height: 1.5;
+}
+
+.cap svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--color-text-muted);
+}
+
+.thresholdHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.thresholdValue {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--color-accent);
+  min-height: var(--size-touch);
+}
+
+.limits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.impact {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  line-height: 1.5;
+}
+
+/* Identity */
+.identity {
+  padding: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.identityForm,
+.preview {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.preview {
+  gap: var(--space-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-semibold);
+}
+
+.input {
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-regular);
+}
+
+.bubble {
+  padding: var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--color-accent-soft);
+  font-size: var(--font-size-s);
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Change log */
+.history {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-s);
+}
+
+.change:last-child {
+  border-bottom: 0;
+}
+
+.undo,
+.discard,
+.apply {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-s);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.undo {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--font-size-xs);
+}
+
+/* Unsaved changes: a bar that stays at the bottom of the screen until you apply or discard. */
+.pending {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-radius: var(--radius-m);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  font-size: var(--font-size-s);
+}
+
+.pendingActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.discard,
+.apply {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+}
+
+.discard {
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.apply {
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.pending :focus-visible {
+  outline-color: var(--color-bg);
+}
+
+/* When the detail wraps under the table, it takes the full width and stops following the scroll. */
+@media (max-width: 1360px) {
+  .detail {
+    position: static;
+    max-width: none;
+  }
+}
+
+/* Phones: each action becomes a block (name, risk, then the levels), so nothing scrolls sideways. */
+@media (max-width: 700px) {
+  .table {
+    min-width: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .table td {
+    border-bottom: 0;
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .table tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table .seg {
+    flex-wrap: wrap;
+  }
+
+  .risk {
+    min-width: 0;
+  }
+}

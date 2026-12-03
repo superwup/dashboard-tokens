@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { CONVERSATIONS, NOW } from '../data/generate.ts'
-import { BookIcon, SlidersIcon } from '../components/Icons.tsx'
+import { BookIcon } from '../components/Icons.tsx'
 import { Card } from '../components/Card.tsx'
 import overview from './Overview.module.css'
 import styles from './OutOfScope.module.css'
@@ -71,38 +71,6 @@ export function KnowledgeBase() {
             </li>
           ))}
         </ul>
-      </Card>
-    </>
-  )
-}
-
-export function AgentSettings({ threshold }: { threshold: number }) {
-  const rules = [
-    ['Handover threshold', `Below ${threshold}% confidence, the agent stops and a person decides. Adjust it from Conversations, with a preview of its effect.`],
-    ['Refunds', 'The agent refunds on its own up to 30 days after payment. Beyond that, it drafts an offer and hands over.'],
-    ['Invoice disputes', 'Always handed to a person. The agent may draft a reply but never sends it.'],
-  ]
-  return (
-    <>
-      <header className={overview.header}>
-        <div className={overview.titles}>
-          <h1 className={overview.title}>Agent settings</h1>
-          <p className={overview.subtitle}>The limits the team sets for what the agent may do alone.</p>
-        </div>
-      </header>
-      <OutOfScope icon={<SlidersIcon />}>
-        In the full product, the team edits the agent’s policy here: tone, channels, what it may promise. This prototype shows only the rules that decide
-        when a person steps in.
-      </OutOfScope>
-      <Card title="Rules in force">
-        <dl className={styles.rules}>
-          {rules.map(([name, text]) => (
-            <div key={name} className={styles.rule}>
-              <dt className={styles.gapTopic}>{name}</dt>
-              <dd className={styles.gapExample}>{text}</dd>
-            </div>
-          ))}
-        </dl>
       </Card>
     </>
   )
