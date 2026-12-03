@@ -74,7 +74,7 @@ export function Overview({ demo, headerExtra }: OverviewProps) {
 
           <div className={styles.row}>
             <Card title="Who closed each conversation" aside={<OutcomeLegend />} className={styles.wide}>
-              <OutcomeChart buckets={load.data.buckets} />
+              <OutcomeChart buckets={load.data.buckets} unit={period === "90d" ? "week" : "day"} />
             </Card>
             <Card title="Why the agent handed over" description="Share of handed-off conversations" className={styles.narrow}>
               <ReasonList reasons={load.data.reasons} />
