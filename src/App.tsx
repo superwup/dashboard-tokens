@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CONVERSATIONS } from './data/generate.ts'
 import { Sidebar, type Route } from './components/Sidebar.tsx'
 import { useDemoState } from './hooks/useDemoState.ts'
-import { useTheme } from './hooks/useTheme.ts'
+import { useTheme, type Theme } from './hooks/useTheme.ts'
+import { InterfacePanel } from './interface/InterfacePanel.tsx'
+import { useUiPrefs } from './interface/useUiPrefs.ts'
 import { useConsoleState } from './state/console.ts'
 import { Conversations } from './screens/Conversations.tsx'
 import { Overview } from './screens/Overview.tsx'
@@ -23,7 +25,11 @@ export function App() {
   const [location, setLocation] = useState(parseHash)
   const [demo, setDemo] = useDemoState()
   const { theme, change } = useTheme()
-  const [uiOpen, setUiOpen] = useState(false)
+  const ui = useUiPrefs(theme)
+  // The panel opens in the opposite theme to the page at that moment, and keeps it while open.
+  const [panelTone, setPanelTone] = useState<Theme | null>(null)
+  const toggleUi = () => setPanelTone((t) => (t ? null : theme === 'dark' ? 'light' : 'dark'))
+  const closeUi = useCallback(() => setPanelTone(null), [])
   const { decisions, threshold } = useConsoleState()
 
   useEffect(() => {
@@ -39,6 +45,7 @@ export function App() {
 
   return (
     <div className={styles.app}>
+      {panelTone && <InterfacePanel tone={panelTone} prefs={ui.prefs} isDefault={ui.isDefault} onSet={ui.set} onReset={ui.reset} onClose={closeUi} />}
       <Sidebar
         route={location.route}
         decisionCount={demo === 'live' ? needsDecision : undefined}
@@ -51,8 +58,8 @@ export function App() {
         onDemoChange={setDemo}
         theme={theme}
         onThemeChange={change}
-        uiOpen={uiOpen}
-        onUiToggle={() => setUiOpen((o) => !o)}
+        uiOpen={panelTone !== null}
+        onUiToggle={toggleUi}
       />
       <main className={styles.main}>
         {location.route === 'overview' && <Overview demo={demo} />}

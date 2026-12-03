@@ -35,7 +35,8 @@
       "l": { "$value": "17px" },
       "xl": { "$value": "20px" },
       "2xl": { "$value": "28px" },
-      "3xl": { "$value": "30px" }
+      "title": { "$value": "30px", "$description": "Page title (h1)" },
+      "section": { "$value": "17px", "$description": "Card and section titles (h2)" }
     },
     "weight": {
       "$type": "fontWeight",
