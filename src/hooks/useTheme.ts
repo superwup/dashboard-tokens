@@ -6,11 +6,10 @@ const KEY = 'comptoir-theme'
 
 function initialTheme(): Theme {
   const saved = localStorage.getItem(KEY)
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return saved === 'dark' ? 'dark' : 'light'
 }
 
-/** Light or dark theme, from the visitor's choice or else their system setting. */
+/** Light by default; the visitor's choice is remembered. */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   useEffect(() => {
