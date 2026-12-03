@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 
 # Generated from tokens/ by Style Dictionary
-src/styles/tokens.css
+src/styles/tokens/

@@ -1,0 +1,66 @@
+{
+  "$description": "Semantic colors for the light theme. Same names in both themes; only the referenced primitives change.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.gray.50}",
+      "$description": "Page background"
+    },
+    "surface": {
+      "$value": "{color.white}",
+      "$description": "Cards, panels, sidebar"
+    },
+    "surface-raised": {
+      "$value": "{color.gray.100}",
+      "$description": "Inset areas, tracks, skeletons"
+    },
+    "border": {
+      "$value": "{color.gray.200}",
+      "$description": "Dividers and card outlines"
+    },
+    "text": {
+      "$value": "{color.gray.900}",
+      "$description": "Primary text"
+    },
+    "text-muted": {
+      "$value": "{color.gray.600}",
+      "$description": "Secondary text and labels (4.5:1 on surface)"
+    },
+    "accent": {
+      "$value": "{color.blue.600}",
+      "$description": "Work done by the agent; links; focus"
+    },
+    "accent-soft": {
+      "$value": "{color.blue.100}",
+      "$description": "Selected navigation, accent backgrounds"
+    },
+    "handoff": {
+      "$value": "{color.orange.700}",
+      "$description": "Work handed to a human; needs attention"
+    },
+    "handoff-soft": {
+      "$value": "{color.orange.100}",
+      "$description": "Background of hand-off badges"
+    },
+    "neutral": {
+      "$value": "{color.gray.400}",
+      "$description": "Abandoned or inactive"
+    },
+    "danger": {
+      "$value": "{color.red.700}",
+      "$description": "Errors"
+    },
+    "danger-soft": {
+      "$value": "{color.red.100}",
+      "$description": "Error backgrounds"
+    },
+    "success": {
+      "$value": "{color.green.700}",
+      "$description": "Positive change, healthy status"
+    },
+    "success-soft": {
+      "$value": "{color.green.100}",
+      "$description": "Success backgrounds"
+    }
+  }
+}

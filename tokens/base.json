@@ -1,0 +1,47 @@
+{
+  "$description": "Theme-independent tokens: spacing, radius, typography.",
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": "4px" },
+    "2": { "$value": "8px" },
+    "3": { "$value": "12px" },
+    "4": { "$value": "16px" },
+    "5": { "$value": "24px" },
+    "6": { "$value": "32px" },
+    "7": { "$value": "48px" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "s": { "$value": "6px" },
+    "m": { "$value": "10px" },
+    "pill": { "$value": "999px" }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "body": { "$value": ["Inter", "system-ui", "sans-serif"] },
+      "display": { "$value": ["Space Grotesk", "Inter", "sans-serif"] }
+    },
+    "size": {
+      "$type": "dimension",
+      "xs": { "$value": "12px" },
+      "s": { "$value": "13px" },
+      "m": { "$value": "15px" },
+      "l": { "$value": "17px" },
+      "xl": { "$value": "20px" },
+      "2xl": { "$value": "28px" },
+      "3xl": { "$value": "30px" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "touch": { "$value": "44px", "$description": "Minimum touch target" },
+    "sidebar": { "$value": "240px" }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$description": "Raw palette. Components never use these directly: they go through the semantic tokens in tokens/semantic/.",
+  "color": {
+    "$type": "color",
+    "white": { "$value": "#FFFFFF" },
+    "gray": {
+      "50":  { "$value": "#F5F6F8" },
+      "100": { "$value": "#EEF0F3" },
+      "200": { "$value": "#DFE2E7" },
+      "400": { "$value": "#9AA1AC" },
+      "600": { "$value": "#565E6B" },
+      "900": { "$value": "#14171C" }
+    },
+    "ink": {
+      "100": { "$value": "#E9EBEF" },
+      "300": { "$value": "#A1A9B6" },
+      "500": { "$value": "#5C6472" },
+      "800": { "$value": "#2A2F38" },
+      "850": { "$value": "#20242C" },
+      "900": { "$value": "#171A20" },
+      "950": { "$value": "#0E1014" }
+    },
+    "blue": {
+      "100": { "$value": "#E6ECFC" },
+      "300": { "$value": "#7D97FF" },
+      "600": { "$value": "#2F55D4" },
+      "900": { "$value": "#1E2747" }
+    },
+    "orange": {
+      "100": { "$value": "#FBEDE2" },
+      "300": { "$value": "#F2924E" },
+      "700": { "$value": "#A84B0D" },
+      "900": { "$value": "#3A2617" }
+    },
+    "red": {
+      "100": { "$value": "#FDECEA" },
+      "300": { "$value": "#FF8A80" },
+      "700": { "$value": "#B42318" },
+      "900": { "$value": "#3A1C1A" }
+    },
+    "green": {
+      "100": { "$value": "#E3F4EA" },
+      "300": { "$value": "#5BC98F" },
+      "700": { "$value": "#1F7A4D" },
+      "900": { "$value": "#16301F" }
+    }
+  }
+}

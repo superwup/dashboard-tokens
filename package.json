@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "tokens": "node tokens/build.mjs",
+    "predev": "npm run tokens",
     "dev": "vite",
+    "prebuild": "npm run tokens",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
