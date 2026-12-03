@@ -186,7 +186,7 @@ function confidenceFor(outcome: Outcome, reason?: HandoffReason) {
   return int(30, 75)
 }
 
-let seq = 10000
+let seq = 27400
 
 function generateSegment(segment: Segment): Conversation[] {
   const outcomes = shuffle<Outcome>([
@@ -227,31 +227,115 @@ function generateSegment(segment: Segment): Conversation[] {
 
 /* The story's own conversations ----------------------------------------- */
 
-const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60000).toISOString()
+const minutesAgo = (m: number) => NOW.getTime() - m * 60000
+const at = (base: number, plusMinutes: number) => new Date(base + plusMinutes * 60000).toISOString()
 
 interface Featured {
+  id: string
   customer: Customer
   topic: string
-  reason?: HandoffReason
   confidence: number
-  waitingMinutes: number
-  status?: 'waiting' | 'in_progress'
+  /** Minutes between the last activity and now. */
+  minutesAgo: number
+  reason?: HandoffReason
+  status?: 'waiting' | 'with_person'
+  assignee?: string
+  why?: string
+  draft?: string
+  steps: string[]
+  /** Who speaks, minutes after the start, and what they say. */
+  messages: [from: 'customer' | 'agent' | 'event', minute: number, text: string][]
 }
 
-/** The five customers waiting for a person, oldest first, plus Cabinet Morel. */
+/**
+ * The conversations the story names: three wait for a decision, two are with
+ * a person, three were resolved by the agent. Cabinet Morel was resolved at
+ * 67%: a threshold raised to 70% would send it to a person.
+ */
 const FEATURED: Featured[] = [
-  { customer: STORY_CUSTOMERS.ardent, topic: 'Refund of an annual plan after 40 days', reason: 'refund_over_limit', confidence: 41, waitingMinutes: 38 },
-  { customer: STORY_CUSTOMERS.kale, topic: 'VAT number rejected on invoice', reason: 'missing_article', confidence: 28, waitingMinutes: 26 },
-  { customer: STORY_CUSTOMERS.verdier, topic: 'Duplicate charge in November', reason: 'invoice_dispute', confidence: 63, waitingMinutes: 19 },
-  { customer: STORY_CUSTOMERS.nomade, topic: 'Export of all invoices for an audit', reason: 'customer_request', confidence: 88, waitingMinutes: 11 },
-  { customer: STORY_CUSTOMERS.ruisseau, topic: 'Payment reminder sent to the wrong contact', reason: 'low_confidence', confidence: 35, waitingMinutes: 4 },
-  // Resolved by the agent at 67%: a threshold raised to 70% would hand it over.
-  { customer: STORY_CUSTOMERS.morel, topic: 'Change the invoice numbering format', confidence: 67, waitingMinutes: 52 },
+  {
+    id: 'C-48213', customer: STORY_CUSTOMERS.ardent, topic: 'Refund of an annual plan after 40 days',
+    reason: 'refund_over_limit', status: 'waiting', confidence: 41, minutesAgo: 38,
+    why: 'The customer asks for a full refund 40 days into an annual plan. Policy lets the agent refund on its own up to 30 days.',
+    draft: 'Hello Camille, I understand the plan no longer fits your team. As you are past the 30-day window, I can offer a prorated refund of 412.50 € for the remaining months, or a switch to the monthly plan with no fee. Which would you prefer?',
+    steps: ['Identified the request as a refund on an annual plan', 'Checked the subscription: paid 26 October, 6 seats', 'Read the refund policy: automatic refunds stop at 30 days', 'Calculated a prorated amount and drafted an offer', 'Stopped and handed over: amount above its limit'],
+    messages: [
+      ['customer', 0, 'Hi, we stopped using Comptoir after the first month. Can we get our annual payment back?'],
+      ['agent', 0, 'Thanks Camille. I can see your Team plan started on 26 October. Let me check what is possible for you.'],
+      ['event', 1, 'Handed to a person: refund above the agent’s limit, confidence 41%.'],
+    ],
+  },
+  {
+    id: 'C-48207', customer: STORY_CUSTOMERS.kale, topic: 'VAT number rejected on invoice',
+    reason: 'missing_article', status: 'waiting', confidence: 28, minutesAgo: 26,
+    why: 'No article in the knowledge base covers VAT numbers from outside the EU. The agent would be guessing.',
+    draft: 'Hello, thanks for flagging this. Our team is checking how to record a Swiss VAT number on your invoices and will come back to you today.',
+    steps: ['Found the invoice settings of the account', 'Searched the knowledge base for non-EU VAT numbers: no match', 'Drafted a holding reply instead of an answer', 'Handed over and flagged a missing article'],
+    messages: [
+      ['customer', 0, 'Your form refuses our VAT number CHE-123.456.789. We are based in Geneva.'],
+      ['event', 0, 'Handed to a person: topic missing from the knowledge base, confidence 28%.'],
+    ],
+  },
+  {
+    id: 'C-48199', customer: STORY_CUSTOMERS.verdier, topic: 'Duplicate charge in November',
+    reason: 'invoice_dispute', status: 'waiting', confidence: 57, minutesAgo: 19,
+    why: 'Two payments of 1,180 € appear on 1 November. The agent found one possible duplicate but cannot issue a refund on disputed payments.',
+    draft: 'Hello Inès, you are right: we charged your card twice on 1 November. I have asked our billing team to refund the second payment of 1,180 €. You will receive a confirmation by email.',
+    steps: ['Listed the November payments: two identical charges', 'Matched them to one invoice only', 'Drafted a refund confirmation', 'Handed over: disputed payments need a person'],
+    messages: [
+      ['customer', 0, 'We were charged twice this month. Please fix this quickly, our accountant is asking.'],
+      ['agent', 0, 'Sorry about this, Inès. I can see two payments on 1 November and I am checking them now.'],
+      ['event', 1, 'Handed to a person: invoice dispute, confidence 57%.'],
+    ],
+  },
+  {
+    id: 'C-48190', customer: STORY_CUSTOMERS.nomade, topic: 'Export of all invoices for an audit',
+    reason: 'customer_request', status: 'with_person', assignee: 'Lucas', confidence: 88, minutesAgo: 11,
+    steps: ['Explained how to export invoices as CSV', 'Customer asked to speak to a person', 'Handed over at the customer’s request'],
+    messages: [
+      ['customer', 0, 'Can I talk to someone? I need to be sure the export is complete for our auditor.'],
+      ['event', 0, 'Handed to a person at the customer’s request. Assigned to Lucas.'],
+    ],
+  },
+  {
+    id: 'C-48184', customer: STORY_CUSTOMERS.ruisseau, topic: 'Payment reminder sent to the wrong contact',
+    reason: 'low_confidence', status: 'with_person', assignee: 'Sarah', confidence: 35, minutesAgo: 4,
+    steps: ['Found two contacts on the client record', 'Could not tell which one should get reminders', 'Handed over. Assigned to Sarah'],
+    messages: [
+      ['customer', 0, 'Your reminder went to our old bookkeeper. Who changed the contact?'],
+      ['event', 0, 'Handed to a person: low confidence 35%. Assigned to Sarah.'],
+    ],
+  },
+  {
+    id: 'C-48172', customer: STORY_CUSTOMERS.quaiOuest, topic: 'Add a logo to quotes', confidence: 94, minutesAgo: 60,
+    steps: ['Matched the question to the article “Brand your documents”', 'Sent the steps', 'Customer confirmed it worked'],
+    messages: [
+      ['customer', 0, 'How do I put our logo on quotes?'],
+      ['agent', 0, 'Go to Settings, then Documents, then Branding, and upload a PNG or SVG. It appears on quotes and invoices.'],
+      ['customer', 4, 'Done, thanks!'],
+    ],
+  },
+  {
+    id: 'C-48166', customer: STORY_CUSTOMERS.morel, topic: 'Change the invoice numbering', confidence: 67, minutesAgo: 120,
+    steps: ['Matched the article “Invoice numbering”', 'Warned that numbering can only change from the next fiscal year', 'Customer closed the conversation'],
+    messages: [
+      ['customer', 0, 'Can we restart invoice numbers at 1?'],
+      ['agent', 0, 'You can set a new sequence starting next fiscal year, to keep your current year compliant. Here is how.'],
+    ],
+  },
+  {
+    id: 'C-48161', customer: STORY_CUSTOMERS.halles, topic: 'Connect a second bank account', confidence: 91, minutesAgo: 180,
+    steps: ['Matched the article “Bank connections”', 'Sent the steps', 'Customer confirmed'],
+    messages: [
+      ['customer', 0, 'Can we add a second bank account?'],
+      ['agent', 0, 'Yes. Open Banking, then Add an account. Both accounts sync every night.'],
+    ],
+  },
 ]
 
 /**
- * Today's most recent conversations become the story's: same outcome counts,
- * but with the customers, topics and confidence the story names.
+ * Today's conversations become the story's: same outcome counts, so the
+ * figures do not move, but with the customers, topics and words the story names.
  */
 function feature(list: Conversation[]) {
   const midnight = new Date(NOW).setUTCHours(0, 0, 0, 0)
@@ -262,14 +346,25 @@ function feature(list: Conversation[]) {
     const target = today.find((c) => c.outcome === outcome && !used.has(c))
     if (!target) continue
     used.add(target)
-    const at = minutesAgo(f.waitingMinutes)
+    // Give the story's id to this conversation; whoever had it takes the old one.
+    const holder = list.find((c) => c.id === f.id)
+    if (holder) holder.id = target.id
+    const lastMinute = Math.max(...f.messages.map(([, m]) => m))
+    const start = minutesAgo(f.minutesAgo) - lastMinute * 60000
     Object.assign(target, {
+      id: f.id,
       customer: f.customer,
       topic: f.topic,
       confidence: f.confidence,
-      startedAt: new Date(Date.parse(at) - 3 * 60000).toISOString(),
+      startedAt: at(start, 0),
+      details: {
+        why: f.why,
+        draft: f.draft,
+        steps: f.steps,
+        messages: f.messages.map(([from, minute, text]) => ({ from, at: at(start, minute), text })),
+      },
     })
-    if (f.reason) target.handoff = { reason: f.reason, at, status: f.status ?? 'waiting' }
+    if (f.reason) target.handoff = { reason: f.reason, at: at(start, lastMinute), status: f.status!, assignee: f.assignee }
   }
 }
 

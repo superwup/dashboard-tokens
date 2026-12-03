@@ -1,6 +1,6 @@
-import { CONVERSATIONS } from './generate.ts'
+import { CONVERSATIONS, NOW } from './generate.ts'
 import { computeOverview, type Overview } from './metrics.ts'
-import type { Period } from './types.ts'
+import type { Conversation, Period } from './types.ts'
 
 /**
  * A fake API. It answers after a realistic delay, and the demo switch can
@@ -26,4 +26,16 @@ export async function fetchOverview(period: Period, demo: DemoState, signal?: Ab
   await wait(450 + Math.random() * 350, signal)
   if (demo === 'error') throw new ApiError('The analytics service did not answer in time.')
   return computeOverview(demo === 'empty' ? [] : CONVERSATIONS, period)
+}
+
+export async function fetchConversations(demo: DemoState, signal?: AbortSignal): Promise<Conversation[]> {
+  if (demo === 'loading') {
+    await new Promise<never>((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
+  }
+  await wait(450 + Math.random() * 350, signal)
+  if (demo === 'error') throw new ApiError('The conversation service did not answer in time.')
+  if (demo === 'empty') return []
+  // Same window as the overview's 30 days: today and the 29 calendar days before.
+  const since = new Date(NOW).setUTCHours(0, 0, 0, 0) - 29 * 86_400_000
+  return CONVERSATIONS.filter((c) => Date.parse(c.startedAt) >= since)
 }

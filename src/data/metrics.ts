@@ -113,8 +113,9 @@ export function computeOverview(all: Conversation[], period: Period): Overview {
     .map(([reason, n]) => ({ reason, share: n / handed.length }))
     .sort((a, b) => b.share - a.share)
 
+  // Everyone a person still owes an answer: a decision to take, or a reply in progress.
   const waiting = all
-    .filter((c) => c.handoff?.status === 'waiting')
+    .filter((c) => c.handoff && c.handoff.status !== 'closed')
     .sort((a, b) => a.handoff!.at.localeCompare(b.handoff!.at))
 
   return {

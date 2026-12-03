@@ -7,7 +7,8 @@ export type HandoffReason =
   | 'missing_article'
   | 'invoice_dispute'
 
-export type HandoffStatus = 'waiting' | 'in_progress' | 'closed'
+/** waiting: a person must decide; with_person: someone is on it; closed: done. */
+export type HandoffStatus = 'waiting' | 'with_person' | 'closed'
 
 export interface Customer {
   name: string
@@ -20,6 +21,22 @@ export interface Handoff {
   /** When the agent handed the conversation over. */
   at: string
   status: HandoffStatus
+  assignee?: string
+}
+
+export interface Message {
+  from: 'customer' | 'agent' | 'event'
+  at: string
+  text: string
+}
+
+/** What the detail panel tells: why the agent stopped, what it did, the exchange. */
+export interface Details {
+  why?: string
+  /** The reply the agent wrote but did not send. */
+  draft?: string
+  steps: string[]
+  messages: Message[]
 }
 
 export interface Conversation {
@@ -35,6 +52,8 @@ export interface Conversation {
   /** Customer rating from 1 to 5, when the customer left one. */
   rating?: number
   handoff?: Handoff
+  /** Written out for the story's conversations; generated for the others. */
+  details?: Details
 }
 
 export type Period = '7d' | '30d' | '90d'

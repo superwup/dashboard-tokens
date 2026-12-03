@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { DemoState } from '../data/api.ts'
 import type { Period } from '../data/types.ts'
-import { useOverview } from '../hooks/useOverview.ts'
+import { fetchOverview } from '../data/api.ts'
+import { useRequest } from '../hooks/useRequest.ts'
 import { Card } from '../components/Card.tsx'
 import { HandoffQueue } from '../components/HandoffQueue.tsx'
 import { KpiCard, KpiSkeleton } from '../components/KpiCard.tsx'
@@ -18,7 +19,7 @@ interface OverviewProps {
 
 export function Overview({ demo }: OverviewProps) {
   const [period, setPeriod] = useState<Period>('30d')
-  const { load, retry } = useOverview(period, demo)
+  const { load, retry } = useRequest(`${period}|${demo}`, (signal) => fetchOverview(period, demo, signal))
 
   return (
     <>
@@ -84,7 +85,7 @@ export function Overview({ demo }: OverviewProps) {
             description="Oldest first. Confidence shows how sure the agent was before it handed over."
             action={
               <a href="#/conversations" className={styles.seeAll}>
-                See all {load.data.queueCount} in Conversations
+                Open in Conversations
               </a>
             }
           >
