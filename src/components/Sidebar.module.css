@@ -1,39 +1,73 @@
+/* Fixed while the page scrolls; two widths, expanded and collapsed to icons. */
 .sidebar {
   flex: 0 0 var(--size-sidebar);
-  min-height: 100vh;
+  width: var(--size-sidebar);
+  height: 100vh;
   position: sticky;
   top: 0;
-  align-self: flex-start;
+  overflow-y: auto;
   padding: var(--space-5) var(--space-4);
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  transition:
+    flex-basis 160ms ease,
+    width 160ms ease;
+}
+
+.sidebar[data-collapsed] {
+  flex-basis: var(--size-sidebar-collapsed);
+  width: var(--size-sidebar-collapsed);
+  padding-inline: var(--space-3);
+  overflow: visible;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar[data-collapsed] .top {
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
+  padding-left: var(--space-2);
+  min-width: 0;
+}
+
+.sidebar[data-collapsed] .brand {
+  padding-left: 0;
 }
 
 .logo {
-  width: 28px;
-  height: 28px;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  box-shadow: inset 0 0 0 1px var(--color-border);
   display: grid;
   place-items: center;
   font-family: var(--font-family-display);
   font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-l);
 }
 
 .brandText {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .brandName {
@@ -47,6 +81,25 @@
   color: var(--color-text-muted);
 }
 
+.toggle {
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
 .links {
   list-style: none;
   margin: 0;
@@ -57,15 +110,22 @@
 }
 
 .link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 40px;
+  min-height: var(--size-touch);
   padding: 0 var(--space-3);
   border-radius: var(--radius-s);
   color: var(--color-text-muted);
   text-decoration: none;
   font-size: var(--font-size-s);
+  white-space: nowrap;
+}
+
+.sidebar[data-collapsed] .link {
+  justify-content: center;
+  padding: 0;
 }
 
 .link:hover {
@@ -79,6 +139,12 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
 .count {
   margin-left: auto;
   font-size: var(--font-size-xs);
@@ -87,6 +153,18 @@
   background: var(--color-handoff-soft);
   padding: 2px 8px;
   border-radius: var(--radius-pill);
+}
+
+.countDot {
+  display: none;
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-handoff);
+  box-shadow: 0 0 0 2px var(--color-surface);
 }
 
 .footer {
@@ -98,6 +176,7 @@
 
 .status,
 .demo {
+  position: relative;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-m);
@@ -116,9 +195,11 @@
   gap: var(--space-2);
   font-size: var(--font-size-s);
   font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 
 .dot {
+  flex: 0 0 auto;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -134,21 +215,84 @@
   font-size: var(--font-size-s);
 }
 
+/* Collapsed: icons only. Labels stay in the page for screen readers. */
+.sidebar[data-collapsed] .brandText,
+.sidebar[data-collapsed] .label,
+.sidebar[data-collapsed] .count,
+.sidebar[data-collapsed] .statusLabel,
+.sidebar[data-collapsed] .demo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sidebar[data-collapsed] .demo {
+  display: none;
+}
+
+.sidebar[data-collapsed] .countDot {
+  display: block;
+}
+
+.sidebar[data-collapsed] .status {
+  align-items: center;
+  border: 0;
+  padding: var(--space-3) 0;
+}
+
+/* Tooltips: only in the collapsed menu (and on the toggle), on hover or keyboard focus. */
+.tooltip {
+  display: none;
+  position: absolute;
+  left: calc(100% + var(--space-3));
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 10;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--color-tooltip);
+  color: var(--color-on-tooltip);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sidebar[data-collapsed] :is(.link, .status, .toggle):is(:hover, :focus-visible) .tooltip,
+.sidebar:not([data-collapsed]) .toggle:is(:hover, :focus-visible) .tooltip {
+  display: block;
+}
+
+.sidebar:not([data-collapsed]) .toggle .tooltip {
+  left: auto;
+  right: 0;
+  top: calc(100% + var(--space-1));
+  translate: none;
+}
+
+/* Narrow screens: the menu becomes a bar at the top. */
 @media (max-width: 800px) {
-  .sidebar {
+  .sidebar,
+  .sidebar[data-collapsed] {
     flex-basis: 100%;
-    min-height: 0;
+    width: 100%;
+    height: auto;
     position: static;
+    overflow: visible;
+    padding: var(--space-4);
     border-right: 0;
     border-bottom: 1px solid var(--color-border);
     gap: var(--space-4);
   }
 
-  .links {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .toggle {
+    display: none;
   }
 
+  .links,
   .footer {
     flex-direction: row;
     flex-wrap: wrap;

@@ -61,6 +61,22 @@
     "success-soft": {
       "$value": "{color.green.100}",
       "$description": "Success backgrounds"
+    },
+    "brand": {
+      "$value": "{color.gray.900}",
+      "$description": "Comptoir mark: black square"
+    },
+    "on-brand": {
+      "$value": "{color.white}",
+      "$description": "Letter on the brand mark"
+    },
+    "tooltip": {
+      "$value": "{color.gray.900}",
+      "$description": "Tooltip background"
+    },
+    "on-tooltip": {
+      "$value": "{color.white}",
+      "$description": "Tooltip text"
     }
   }
 }

@@ -42,6 +42,7 @@
   "size": {
     "$type": "dimension",
     "touch": { "$value": "44px", "$description": "Minimum touch target" },
-    "sidebar": { "$value": "240px" }
+    "sidebar": { "$value": "240px" },
+    "sidebar-collapsed": { "$value": "72px", "$description": "Sidebar width when collapsed to icons" }
   }
 }
