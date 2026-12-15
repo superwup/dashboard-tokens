@@ -41,18 +41,18 @@ function shuffle<T>(list: T[]): T[] {
 
 /** The customers named in the story; they are the ones on screen. */
 export const STORY_CUSTOMERS = {
-  ardent: { name: 'Boulangerie Ardent', plan: 'Team', seats: 6 },
-  kale: { name: 'Studio Kalé', plan: 'Starter', seats: 1 },
-  verdier: { name: 'Maison Verdier', plan: 'Business', seats: 24 },
-  nomade: { name: 'Atelier Nomade', plan: 'Team', seats: 3 },
-  ruisseau: { name: 'Ferme du Ruisseau', plan: 'Starter', seats: 1 },
-  quaiOuest: { name: 'Brasserie Quai Ouest', plan: 'Team', seats: 8 },
-  morel: { name: 'Cabinet Morel', plan: 'Business', seats: 12 },
-  halles: { name: 'Librairie des Halles', plan: 'Starter', seats: 1 },
+  ardent: { name: 'Ember Bakery', plan: 'Team', seats: 6 },
+  kale: { name: 'Fernhill Studio', plan: 'Starter', seats: 1 },
+  verdier: { name: 'Verdant Living', plan: 'Business', seats: 24 },
+  nomade: { name: 'Nomad Workshop', plan: 'Team', seats: 3 },
+  ruisseau: { name: 'Brookside Farm', plan: 'Starter', seats: 1 },
+  quaiOuest: { name: 'West Quay Brewing', plan: 'Team', seats: 8 },
+  morel: { name: 'Morel & Partners', plan: 'Business', seats: 12 },
+  halles: { name: 'Market Hall Books', plan: 'Starter', seats: 1 },
 } satisfies Record<string, Customer>
 
-const TRADES = ['Boulangerie', 'Studio', 'Maison', 'Épicerie', 'Agence', 'Fromagerie', 'Café', 'Galerie', 'Fleuriste']
-const NAMES = ['Lumière', 'des Tilleuls', 'Saint-Roch', 'Belle Ourse', 'Garance', 'Roussel', 'du Port', 'Azur', 'Fauve', 'Clément', 'Marceau', 'des Lilas']
+const TRADES = ['Bakery', 'Studio', 'Living', 'Grocers', 'Agency', 'Cheese Co.', 'Café', 'Gallery', 'Florist', 'Design', 'Garage']
+const NAMES = ['Lantern', 'Linden', 'Saltmarsh', 'Bear Hill', 'Sapwood', 'Russell', 'Harbour', 'Azure', 'Fawn', 'Fountain', 'Marlow', 'Lilac']
 
 /** Everyone else, for the long tail of past conversations. */
 const CUSTOMERS: Customer[] = [
@@ -60,7 +60,7 @@ const CUSTOMERS: Customer[] = [
   ...Array.from({ length: 80 }, (): Customer => {
     const plan = pick(['Starter', 'Starter', 'Team', 'Team', 'Business'] as const)
     const seats = plan === 'Starter' ? 1 : plan === 'Team' ? int(2, 9) : int(10, 40)
-    return { name: `${pick(TRADES)} ${pick(NAMES)}`, plan, seats }
+    return { name: `${pick(NAMES)} ${pick(TRADES)}`, plan, seats }
   }),
 ]
 
@@ -257,11 +257,11 @@ const FEATURED: Featured[] = [
     id: 'C-48213', customer: STORY_CUSTOMERS.ardent, topic: 'Refund of an annual plan after 40 days',
     reason: 'refund_over_limit', status: 'waiting', confidence: 41, minutesAgo: 38,
     why: 'The customer asks for a full refund 40 days into an annual plan. Policy lets the agent refund on its own up to 30 days.',
-    draft: 'Hello Camille, I understand the plan no longer fits your team. As you are past the 30-day window, I can offer a prorated refund of 412.50 € for the remaining months, or a switch to the monthly plan with no fee. Which would you prefer?',
+    draft: 'Hello Emma, I understand the plan no longer fits your team. As you are past the 30-day window, I can offer a prorated refund of 412.50 € for the remaining months, or a switch to the monthly plan with no fee. Which would you prefer?',
     steps: ['Identified the request as a refund on an annual plan', 'Checked the subscription: paid 26 October, 6 seats', 'Read the refund policy: automatic refunds stop at 30 days', 'Calculated a prorated amount and drafted an offer', 'Stopped and handed over: amount above its limit'],
     messages: [
       ['customer', 0, 'Hi, we stopped using Comptoir after the first month. Can we get our annual payment back?'],
-      ['agent', 0, 'Thanks Camille. I can see your Team plan started on 26 October. Let me check what is possible for you.'],
+      ['agent', 0, 'Thanks Emma. I can see your Team plan started on 26 October. Let me check what is possible for you.'],
       ['event', 1, 'Handed to a person: refund above the agent’s limit, confidence 41%.'],
     ],
   },
@@ -280,21 +280,21 @@ const FEATURED: Featured[] = [
     id: 'C-48199', customer: STORY_CUSTOMERS.verdier, topic: 'Duplicate charge in November',
     reason: 'invoice_dispute', status: 'waiting', confidence: 57, minutesAgo: 19,
     why: 'Two payments of 1,180 € appear on 1 November. The agent found one possible duplicate but cannot issue a refund on disputed payments.',
-    draft: 'Hello Inès, you are right: we charged your card twice on 1 November. I have asked our billing team to refund the second payment of 1,180 €. You will receive a confirmation by email.',
+    draft: 'Hello Hannah, you are right: we charged your card twice on 1 November. I have asked our billing team to refund the second payment of 1,180 €. You will receive a confirmation by email.',
     steps: ['Listed the November payments: two identical charges', 'Matched them to one invoice only', 'Drafted a refund confirmation', 'Handed over: disputed payments need a person'],
     messages: [
       ['customer', 0, 'We were charged twice this month. Please fix this quickly, our accountant is asking.'],
-      ['agent', 0, 'Sorry about this, Inès. I can see two payments on 1 November and I am checking them now.'],
+      ['agent', 0, 'Sorry about this, Hannah. I can see two payments on 1 November and I am checking them now.'],
       ['event', 1, 'Handed to a person: invoice dispute, confidence 57%.'],
     ],
   },
   {
     id: 'C-48190', customer: STORY_CUSTOMERS.nomade, topic: 'Export of all invoices for an audit',
-    reason: 'customer_request', status: 'with_person', assignee: 'Lucas', confidence: 88, minutesAgo: 11,
+    reason: 'customer_request', status: 'with_person', assignee: 'Tom', confidence: 88, minutesAgo: 11,
     steps: ['Explained how to export invoices as CSV', 'Customer asked to speak to a person', 'Handed over at the customer’s request'],
     messages: [
       ['customer', 0, 'Can I talk to someone? I need to be sure the export is complete for our auditor.'],
-      ['event', 0, 'Handed to a person at the customer’s request. Assigned to Lucas.'],
+      ['event', 0, 'Handed to a person at the customer’s request. Assigned to Tom.'],
     ],
   },
   {

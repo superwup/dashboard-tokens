@@ -324,7 +324,7 @@ export function AgentSettings() {
           </div>
         </div>
         <div className={styles.preview}>
-          <span className={styles.note}>Preview: first reply to Boulangerie Ardent</span>
+          <span className={styles.note}>Preview: first reply to Ember Bakery</span>
           <div className={styles.bubble}>
             <span>
               {TONE_PREVIEW[draft.identity.tone]} — {name}

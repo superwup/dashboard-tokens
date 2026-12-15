@@ -85,14 +85,14 @@ export interface PolicyChange {
 }
 
 export const PAST_CHANGES: PolicyChange[] = [
-  { who: 'Inès R.', when: '2 Dec', what: 'Close a conversation: Act alone within limits → Act, then report' },
-  { who: 'Lucas M.', when: '28 Nov', what: 'Refund within limits: up to 500 € → up to 250 €' },
+  { who: 'Emma D.', when: '2 Dec', what: 'Close a conversation: Act alone within limits → Act, then report' },
+  { who: 'Tom M.', when: '28 Nov', what: 'Refund within limits: up to 500 € → up to 250 €' },
 ]
 
 export const TONE_PREVIEW: Record<Tone, string> = {
-  formal: 'Good afternoon Ms Ardent. Your Team plan began on 26 October. I am reviewing what can be done regarding your refund request.',
-  neutral: 'Hello Camille. Your Team plan started on 26 October. I’m checking what is possible for your refund.',
-  warm: 'Hi Camille, thanks for reaching out! I can see your Team plan started on 26 October. Let me see what I can do about that refund.',
+  formal: 'Good afternoon. Your Team plan began on 26 October. I am reviewing what can be done regarding your refund request.',
+  neutral: 'Hello Emma. Your Team plan started on 26 October. I’m checking what is possible for your refund.',
+  warm: 'Hi Emma, thanks for reaching out! I can see your Team plan started on 26 October. Let me see what I can do about that refund.',
 }
 
 // The last 30 calendar days, as on the Conversations screen.
