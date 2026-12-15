@@ -531,4 +531,17 @@
     flex-direction: row;
     flex-wrap: wrap;
   }
+
+  .footer {
+    align-items: center;
+  }
+
+  .themeSeg {
+    flex: 0 0 auto;
+  }
+
+  .segOpt {
+    width: 40px;
+    flex: none;
+  }
 }
