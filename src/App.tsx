@@ -67,8 +67,8 @@ export function App() {
       <main className={styles.main}>
         {location.route === 'overview' && <Overview demo={demo} />}
         {location.route === 'conversations' && <Conversations demo={demo} selectedId={location.id} onSelect={select} />}
-        {location.route === 'knowledge' && <KnowledgeBase />}
-        {location.route === 'settings' && <AgentSettings />}
+        {location.route === 'knowledge' && <KnowledgeBase demo={demo} />}
+        {location.route === 'settings' && <AgentSettings demo={demo} />}
       </main>
     </div>
   )

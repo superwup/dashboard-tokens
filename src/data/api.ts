@@ -39,3 +39,13 @@ export async function fetchConversations(demo: DemoState, signal?: AbortSignal):
   const since = new Date(NOW).setUTCHours(0, 0, 0, 0) - 29 * 86_400_000
   return CONVERSATIONS.filter((c) => Date.parse(c.startedAt) >= since)
 }
+
+/** A request that only says whether a screen's data arrived: for screens whose data is fixed in this prototype. */
+export async function fetchScreen<T>(data: T, empty: T, demo: DemoState, service: string, signal?: AbortSignal): Promise<T> {
+  if (demo === 'loading') {
+    await new Promise<never>((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
+  }
+  await wait(300 + Math.random() * 300, signal)
+  if (demo === 'error') throw new ApiError(`The ${service} did not answer in time.`)
+  return demo === 'empty' ? empty : data
+}

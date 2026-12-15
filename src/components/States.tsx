@@ -25,3 +25,21 @@ export function EmptyState({ icon, title, children, action }: { icon: ReactNode;
     </section>
   )
 }
+
+/** Grey rows in a card while a screen's data loads. */
+export function ListSkeleton({ label, rows = 7 }: { label: string; rows?: number }) {
+  return (
+    <div aria-busy="true" className={styles.skeletons}>
+      <span className="visually-hidden" role="status">
+        {label}
+      </span>
+      {Array.from({ length: rows }, (_, n) => (
+        <div key={n} className={styles.skeletonRow}>
+          <div className="skeleton" style={{ height: 14, width: '34%' }} />
+          <div className="skeleton" style={{ height: 14, width: '16%' }} />
+          <div className="skeleton" style={{ height: 14, width: '10%' }} />
+        </div>
+      ))}
+    </div>
+  )
+}

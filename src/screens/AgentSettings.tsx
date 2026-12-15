@@ -1,4 +1,7 @@
 import { useId, useState, type CSSProperties } from 'react'
+import { fetchScreen, type DemoState } from '../data/api.ts'
+import { useRequest } from '../hooks/useRequest.ts'
+import { ErrorState, ListSkeleton } from '../components/States.tsx'
 import { useElementHeight } from '../hooks/useElementHeight.ts'
 import { LockIcon, ShieldIcon } from '../components/Icons.tsx'
 import {
@@ -73,7 +76,29 @@ function describe(from: AgentPolicy, to: AgentPolicy): string[] {
   return lines
 }
 
-export function AgentSettings() {
+export function AgentSettings({ demo }: { demo: DemoState }) {
+  const { policyVersion } = useConsoleState()
+  // Empty data does not apply here: the policy exists even before any conversation.
+  const { load, retry } = useRequest(`policy|${demo}`, (signal) => fetchScreen(true, true, demo, 'settings service', signal))
+  if (load.status === 'ready') return <AgentSettingsView />
+  return (
+    <>
+      <header className={overview.header}>
+        <div className={overview.titles}>
+          <h1 className={overview.title}>Agent settings</h1>
+          <p className={overview.subtitle}>Decide, action by action, how much the agent may do on its own.</p>
+        </div>
+      </header>
+      {load.status === 'loading' ? (
+        <ListSkeleton label="Loading the agent settings" rows={8} />
+      ) : (
+        <ErrorState title="Settings could not load" message={`${load.message} The agent keeps running on policy ${policyVersion}.`} onRetry={retry} />
+      )}
+    </>
+  )
+}
+
+function AgentSettingsView() {
   const { policy, changes, applyPolicy, undoChange } = useConsoleState()
   // Edits stay a draft until "Apply changes"; the agent keeps running on the applied policy.
   const [draft, setDraft] = useState<AgentPolicy>(policy)
