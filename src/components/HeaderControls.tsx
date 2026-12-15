@@ -7,7 +7,8 @@ const PERIODS: [Period, string][] = [
   ['90d', '90 days'],
 ]
 
-export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+/** 7, 30 or 90 days; no option is pressed while a custom range is on. */
+export function PeriodPicker({ value, onChange }: { value: Period | null; onChange: (p: Period) => void }) {
   return (
     <div role="group" aria-label="Period" className={styles.segmented}>
       {PERIODS.map(([id, label]) => (

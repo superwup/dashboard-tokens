@@ -1,8 +1,29 @@
 import { NOW } from './generate.ts'
-import type { Conversation, HandoffReason, Period } from './types.ts'
-import { PERIOD_DAYS } from './types.ts'
+import type { Conversation, HandoffReason } from './types.ts'
 
-const DAY = 86_400_000
+export const DAY = 86_400_000
+
+/** Midnight (UTC) of the demo's today, 3 December 2026. */
+export const TODAY = new Date(NOW).setUTCHours(0, 0, 0, 0)
+/** The first day the console keeps detailed data for: 90 days, from 5 September. */
+export const FIRST_DAY = TODAY - 89 * DAY
+
+/** A range of whole days, both ends included, as UTC midnights. */
+export interface DayRange {
+  from: number
+  to: number
+}
+
+export type Granularity = 'day' | 'week'
+
+export const rangeDays = (r: DayRange) => Math.round((r.to - r.from) / DAY) + 1
+
+/** The last n calendar days, today included. */
+export const lastDays = (n: number): DayRange => ({ from: TODAY - (n - 1) * DAY, to: TODAY })
+
+/** Daily bars up to a month, weekly beyond; ranges under two weeks are always daily. */
+export const defaultGranularity = (r: DayRange): Granularity => (rangeDays(r) > 31 ? 'week' : 'day')
+export const canShowWeeks = (r: DayRange) => rangeDays(r) >= 14
 
 export interface Kpi {
   id: 'volume' | 'resolved' | 'handed' | 'firstReply' | 'rating'
@@ -14,7 +35,10 @@ export interface Kpi {
 }
 
 export interface ChartBucket {
+  /** Short label for the axis, such as "4 Nov". */
   label: string
+  /** The full span, such as "4–10 Nov", for tooltips. */
+  span: string
   resolved: number
   handedOff: number
   abandoned: number
@@ -62,19 +86,30 @@ const trend = (change: number, higherIsBetter: boolean): Kpi['trend'] =>
 
 const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-function buckets(list: Conversation[], from: number, days: number): ChartBucket[] {
-  // Daily bars up to a month; weekly bars beyond, so the chart stays readable.
-  const size = days > 31 ? 7 : 1
-  const count = Math.ceil(days / size)
-  const result: ChartBucket[] = Array.from({ length: count }, (_, i) => ({
-    label: dayFormat.format(new Date(from + i * size * DAY)),
-    resolved: 0,
-    handedOff: 0,
-    abandoned: 0,
-  }))
+export const formatDay = (t: number) => dayFormat.format(new Date(t))
+
+/** "4–10 Nov", or "28 Nov – 4 Dec" across two months. */
+export function formatSpan(from: number, to: number) {
+  if (from === to) return formatDay(from)
+  const a = new Date(from)
+  const b = new Date(to)
+  return a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}–${formatDay(to)}` : `${formatDay(from)} – ${formatDay(to)}`
+}
+
+function buckets(list: Conversation[], range: DayRange, granularity: Granularity): ChartBucket[] {
+  // Weeks are counted back from the last day, so the latest bar is always a full week.
+  const spans: [number, number][] = []
+  if (granularity === 'week') {
+    for (let end = range.to; end >= range.from; end -= 7 * DAY) spans.unshift([Math.max(range.from, end - 6 * DAY), end])
+  } else {
+    for (let t = range.from; t <= range.to; t += DAY) spans.push([t, t])
+  }
+  const result: ChartBucket[] = spans.map(([a, b]) => ({ label: formatDay(a), span: formatSpan(a, b), resolved: 0, handedOff: 0, abandoned: 0 }))
   for (const c of list) {
-    const index = Math.min(count - 1, Math.floor((Date.parse(c.startedAt) - from) / (size * DAY)))
+    const t = Date.parse(c.startedAt)
+    const index = spans.findIndex(([, b]) => t < b + DAY)
     const bucket = result[index]
+    if (!bucket) continue
     if (c.outcome === 'resolved_by_agent') bucket.resolved++
     else if (c.outcome === 'handed_off') bucket.handedOff++
     else bucket.abandoned++
@@ -82,11 +117,11 @@ function buckets(list: Conversation[], from: number, days: number): ChartBucket[
   return result
 }
 
-export function computeOverview(all: Conversation[], period: Period): Overview {
-  const days = PERIOD_DAYS[period]
-  // Calendar days: "7 days" is today and the six days before it.
-  const end = NOW.getTime()
-  const start = new Date(NOW).setUTCHours(0, 0, 0, 0) - (days - 1) * DAY
+export function computeOverview(all: Conversation[], range: DayRange, granularity: Granularity): Overview {
+  // Compared with the period of the same length just before.
+  const days = rangeDays(range)
+  const start = range.from
+  const end = range.to + DAY - 1
   const prevStart = start - days * DAY
   const inRange = (c: Conversation, a: number, b: number) => {
     const t = Date.parse(c.startedAt)
@@ -121,7 +156,7 @@ export function computeOverview(all: Conversation[], period: Period): Overview {
   return {
     total: now.total,
     kpis,
-    buckets: buckets(current, start, days),
+    buckets: buckets(current, range, granularity),
     reasons,
     queue: waiting.slice(0, 5),
     queueCount: waiting.length,

@@ -118,3 +118,16 @@ export const ShieldIcon = () => (
     <path d="m9 12 2 2 4-4" />
   </svg>
 )
+
+export const CalendarIcon = () => (
+  <svg {...base} width={14} height={14}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M16 3v4M8 3v4M3 10h18" />
+  </svg>
+)
+
+export const ChevronIcon = ({ direction = 'right' }: { direction?: 'left' | 'right' }) => (
+  <svg {...base} width={14} height={14}>
+    <path d={direction === 'left' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} />
+  </svg>
+)

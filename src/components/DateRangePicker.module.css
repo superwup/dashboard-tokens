@@ -1,0 +1,298 @@
+/* From → To, in a segmented track; outlined in accent when a custom range is on. */
+.range {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-seg-track);
+  border-radius: 9px;
+}
+
+.range[data-custom] {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background: var(--color-hover);
+}
+
+.trigger[aria-expanded='true'] {
+  background: var(--color-seg-on);
+  box-shadow: var(--shadow-seg);
+}
+
+.trigger svg {
+  flex: 0 0 auto;
+  color: var(--color-accent);
+}
+
+.key {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.value {
+  display: inline-block;
+  min-width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow {
+  padding: 0 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* The picker */
+.popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 40;
+  width: 534px;
+  max-width: calc(100vw - 32px);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 18%),
+    0 0 0 0.5px rgb(0 0 0 / 5%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fields {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.field[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.fieldKey {
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.field[aria-pressed='true'] .fieldKey {
+  color: var(--color-accent);
+}
+
+.fieldValue {
+  font-size: 14px;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.field[data-empty] .fieldValue {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.months {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.month {
+  width: 238px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.monthTitle {
+  text-align: center;
+  line-height: 28px;
+  font-size: 14px;
+  font-weight: var(--font-weight-bold);
+}
+
+.nav {
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-seg-track);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.prev {
+  left: 0;
+}
+
+.next {
+  right: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.weekday {
+  padding-bottom: var(--space-1);
+  text-align: center;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+/* Each day is a band (the range) with a round chip on top (the day). */
+.day {
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.day > span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+
+.day:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.day[data-in] {
+  background: var(--color-accent-soft);
+}
+
+.day[data-start] {
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+}
+
+.day[data-end] {
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.day[data-start][data-end] {
+  border-radius: var(--radius-pill);
+}
+
+.day[data-edge] > span {
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: var(--font-weight-bold);
+}
+
+.day[data-today]:not([data-edge]) > span {
+  box-shadow: inset 0 0 0 1px var(--color-text-muted);
+}
+
+.day:not(:disabled, [data-edge]):hover > span {
+  background: var(--color-selected);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin-right: auto;
+}
+
+.cancel,
+.apply {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 7px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.cancel {
+  background: var(--color-seg-track);
+  color: var(--color-text);
+}
+
+.apply {
+  padding: 0 var(--space-4);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.apply:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

@@ -138,6 +138,17 @@
   display: block;
 }
 
+.bar[data-edge='start'] .tooltip {
+  left: 0;
+  translate: none;
+}
+
+.bar[data-edge='end'] .tooltip {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+
 .tooltipDate {
   display: block;
   opacity: 0.75;

@@ -57,8 +57,9 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
           {ticks.map((t) => (
             <span key={t} aria-hidden="true" className={styles.grid} style={{ bottom: `${(t / top) * 100}%` }} />
           ))}
-          {buckets.map((b) => (
-            <div key={b.label} className={styles.bar}>
+          {buckets.map((b, i) => (
+            // Tooltips of the first and last bars open inwards, so they are never cut off.
+            <div key={b.span} className={styles.bar} data-edge={i < 2 ? 'start' : i > buckets.length - 3 ? 'end' : undefined}>
               {[...SERIES].reverse().map((s) => {
                 const value = b[s.key]
                 if (!value) return null
@@ -66,10 +67,7 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
                   <div key={s.key} className={`${styles.segment} ${s.className}`} style={{ height: `${(value / top) * 100}%` }}>
                     <span aria-hidden="true" className={styles.tooltip}>
                       <strong>{value.toLocaleString('en-GB')}</strong> {s.label.toLowerCase()}
-                      <span className={styles.tooltipDate}>
-                        {unit === 'week' ? 'Week of ' : ''}
-                        {b.label}
-                      </span>
+                      <span className={styles.tooltipDate}>{b.span}</span>
                     </span>
                   </div>
                 )
@@ -79,7 +77,7 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
         </div>
         <div aria-hidden="true" className={styles.axis} style={{ minWidth }}>
           {buckets.map((b, i) => (
-            <span key={b.label}>{i % step === 0 ? b.label : ''}</span>
+            <span key={b.span}>{i % step === 0 ? b.label : ''}</span>
           ))}
         </div>
       </div>

@@ -48,6 +48,44 @@
   gap: var(--space-5);
 }
 
+.granularity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.miniSeg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--color-seg-track);
+  border-radius: 9px;
+}
+
+.miniSeg button {
+  min-height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.miniSeg button[aria-pressed='true'] {
+  background: var(--color-seg-on);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-seg);
+}
+
+.miniSeg button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .stack {
   display: flex;
   flex-direction: column;

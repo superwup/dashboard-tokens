@@ -1,6 +1,6 @@
 import { CONVERSATIONS, NOW } from './generate.ts'
-import { computeOverview, type Overview } from './metrics.ts'
-import type { Conversation, Period } from './types.ts'
+import { computeOverview, type DayRange, type Granularity, type Overview } from './metrics.ts'
+import type { Conversation } from './types.ts'
 
 /**
  * A fake API. It answers after a realistic delay, and the demo switch can
@@ -19,13 +19,13 @@ const wait = (ms: number, signal?: AbortSignal) =>
     })
   })
 
-export async function fetchOverview(period: Period, demo: DemoState, signal?: AbortSignal): Promise<Overview> {
+export async function fetchOverview(range: DayRange, granularity: Granularity, demo: DemoState, signal?: AbortSignal): Promise<Overview> {
   if (demo === 'loading') {
     await new Promise<never>((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
   }
   await wait(450 + Math.random() * 350, signal)
   if (demo === 'error') throw new ApiError('The analytics service did not answer in time.')
-  return computeOverview(demo === 'empty' ? [] : CONVERSATIONS, period)
+  return computeOverview(demo === 'empty' ? [] : CONVERSATIONS, range, granularity)
 }
 
 export async function fetchConversations(demo: DemoState, signal?: AbortSignal): Promise<Conversation[]> {

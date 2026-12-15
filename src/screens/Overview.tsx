@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { DemoState } from '../data/api.ts'
-import type { Period } from '../data/types.ts'
+import { PERIOD_DAYS, type Period } from '../data/types.ts'
 import { fetchOverview } from '../data/api.ts'
+import { canShowWeeks, defaultGranularity, formatDay, lastDays, rangeDays, type DayRange, type Granularity } from '../data/metrics.ts'
+import { DateRangePicker } from '../components/DateRangePicker.tsx'
 import { useRequest } from '../hooks/useRequest.ts'
 import { Card } from '../components/Card.tsx'
 import { HandoffQueue } from '../components/HandoffQueue.tsx'
@@ -18,8 +20,31 @@ interface OverviewProps {
 }
 
 export function Overview({ demo }: OverviewProps) {
-  const [period, setPeriod] = useState<Period>('30d')
-  const { load, retry } = useRequest(`${period}|${demo}`, (signal) => fetchOverview(period, demo, signal))
+  // A shortcut (7, 30 or 90 days) or a custom range; null means custom.
+  const [period, setPeriod] = useState<Period | null>('30d')
+  const [range, setRange] = useState<DayRange>(lastDays(30))
+  // Bars per day or per week: automatic until the person picks one.
+  const [chosen, setChosen] = useState<Granularity | null>(null)
+  const granularity = !canShowWeeks(range) ? 'day' : (chosen ?? defaultGranularity(range))
+  const days = rangeDays(range)
+
+  const pickPeriod = (p: Period) => {
+    setPeriod(p)
+    setRange(lastDays(PERIOD_DAYS[p]))
+    setChosen(null)
+  }
+  const pickRange = (r: DayRange) => {
+    setPeriod(null)
+    setRange(r)
+    setChosen(null)
+  }
+
+  const key = `${range.from}-${range.to}|${granularity}|${demo}`
+  const { load, retry } = useRequest(key, (signal) => fetchOverview(range, granularity, demo, signal))
+  const note =
+    `${period ? '' : 'Custom range · '}${formatDay(range.from)} to ${formatDay(range.to)} · ` +
+    `${period ? `compared with the previous ${days} days` : `${days} ${days === 1 ? 'day' : 'days'} · compared with the ${days} days before`} · ` +
+    `one bar per ${granularity}`
 
   return (
     <>
@@ -27,9 +52,11 @@ export function Overview({ demo }: OverviewProps) {
         <div className={styles.titles}>
           <h1 className={styles.title}>Overview</h1>
           <p className={styles.subtitle}>How the AI agent handled customer support for Comptoir, and where people stepped in.</p>
+          <p className={styles.subtitle}>{note}</p>
         </div>
         <div className={styles.controls}>
-          <PeriodPicker value={period} onChange={setPeriod} />
+          <PeriodPicker value={period} onChange={pickPeriod} />
+          <DateRangePicker value={range} custom={period === null} onChange={pickRange} />
         </div>
       </header>
 
@@ -72,8 +99,35 @@ export function Overview({ demo }: OverviewProps) {
           </dl>
 
           <div className={styles.row}>
-            <Card title="Who closed each conversation" aside={<OutcomeLegend />} className={styles.wide}>
-              <OutcomeChart buckets={load.data.buckets} unit={period === "90d" ? "week" : "day"} />
+            <Card
+              title="Who closed each conversation"
+              aside={
+                <>
+                  <div role="group" aria-label="One bar per" className={styles.granularity}>
+                    <span className={styles.subtitle}>One bar per</span>
+                    <div className={styles.miniSeg}>
+                      {(['day', 'week'] as const).map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          aria-pressed={granularity === g}
+                          disabled={g === 'week' && !canShowWeeks(range)}
+                          title={g === 'week' && !canShowWeeks(range) ? 'Choose at least 14 days to group by week' : undefined}
+                          onClick={() => setChosen(g)}
+                        >
+                          <span className="wl" data-label={g === 'day' ? 'Day' : 'Week'}>
+                            {g === 'day' ? 'Day' : 'Week'}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <OutcomeLegend />
+                </>
+              }
+              className={styles.wide}
+            >
+              <OutcomeChart buckets={load.data.buckets} unit={granularity} />
             </Card>
             <Card title="Why the agent handed over" description="Share of handed-off conversations" className={styles.narrow}>
               <ReasonList reasons={load.data.reasons} />
