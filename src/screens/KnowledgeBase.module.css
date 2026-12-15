@@ -16,7 +16,7 @@
 }
 
 .main {
-  flex: 3 1 560px;
+  flex: 3 1 460px;
   display: flex;
   flex-direction: column;
   overflow: hidden;

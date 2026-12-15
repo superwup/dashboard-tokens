@@ -46,7 +46,7 @@ export function App() {
 
   return (
     <div className={styles.app}>
-      {panelTone && <InterfacePanel tone={panelTone} prefs={ui.prefs} isDefault={ui.isDefault} unsaved={ui.unsaved} onSet={ui.set} onReset={ui.reset} onSave={ui.save} onClose={closeUi} />}
+      {panelTone && <InterfacePanel tone={panelTone} theme={theme} ui={ui} onClose={closeUi} />}
       <Sidebar
         route={location.route}
         decisionCount={demo === 'live' ? needsDecision : undefined}
