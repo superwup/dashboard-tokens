@@ -502,7 +502,7 @@
 @media (max-width: 800px) {
   .sidebar,
   .sidebar[data-collapsed] {
-    flex-basis: 100%;
+    flex-basis: calc(100% - 2 * var(--space-2));
     width: auto;
     height: auto;
     position: static;
