@@ -106,7 +106,9 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
             <div role="group" aria-label="Status" className={styles.tabs}>
               {TABS.map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={tab === id} onClick={() => (setTab(id), setShown(PAGE))} className={styles.tab}>
-                  {label}
+                  <span className="wl" data-label={label}>
+                    {label}
+                  </span>
                   <span className={styles.count}>{base.filter((c) => inTab(c, id)).length.toLocaleString('en-GB')}</span>
                 </button>
               ))}

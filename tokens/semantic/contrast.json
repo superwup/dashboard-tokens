@@ -1,82 +1,37 @@
 {
-  "$description": "Semantic colors for the high contrast theme: darker page, off-white cards, stronger borders and text.",
+  "$description": "Semantic tokens for the high contrast theme. Same names in every theme; only the referenced palette changes.",
   "color": {
     "$type": "color",
-    "bg": {
-      "$value": "{color.contrast.bg}",
-      "$description": "Page background"
-    },
-    "surface": {
-      "$value": "{color.contrast.surface}",
-      "$description": "Cards, panels, sidebar"
-    },
-    "surface-raised": {
-      "$value": "{color.contrast.raised}",
-      "$description": "Inset areas, tracks, skeletons"
-    },
-    "border": {
-      "$value": "{color.contrast.border}",
-      "$description": "Dividers and card outlines"
-    },
-    "text": {
-      "$value": "{color.contrast.text}",
-      "$description": "Primary text"
-    },
-    "text-muted": {
-      "$value": "{color.contrast.muted}",
-      "$description": "Secondary text and labels (4.5:1 on surface)"
-    },
-    "accent": {
-      "$value": "{color.contrast.blue}",
-      "$description": "Work done by the agent; links; focus"
-    },
-    "accent-soft": {
-      "$value": "{color.contrast.blue-soft}",
-      "$description": "Selected navigation, accent backgrounds"
-    },
-    "handoff": {
-      "$value": "{color.contrast.orange}",
-      "$description": "Work handed to a human; needs attention"
-    },
-    "handoff-soft": {
-      "$value": "{color.contrast.orange-soft}",
-      "$description": "Background of hand-off badges"
-    },
-    "neutral": {
-      "$value": "{color.contrast.gray}",
-      "$description": "Abandoned or inactive"
-    },
-    "danger": {
-      "$value": "{color.contrast.red}",
-      "$description": "Errors"
-    },
-    "danger-soft": {
-      "$value": "{color.contrast.red-soft}",
-      "$description": "Error backgrounds"
-    },
-    "success": {
-      "$value": "{color.contrast.green}",
-      "$description": "Positive change, healthy status"
-    },
-    "success-soft": {
-      "$value": "{color.contrast.green-soft}",
-      "$description": "Success backgrounds"
-    },
-    "brand": {
-      "$value": "{color.gray.900}",
-      "$description": "Comptoir mark: black square"
-    },
-    "on-brand": {
-      "$value": "{color.white}",
-      "$description": "Letter on the brand mark"
-    },
-    "tooltip": {
-      "$value": "{color.contrast.text}",
-      "$description": "Tooltip background"
-    },
-    "on-tooltip": {
-      "$value": "{color.white}",
-      "$description": "Tooltip text"
-    }
+    "bg": { "$value": "{color.contrast.bg}", "$description": "Page background, one grey across the whole window" },
+    "surface": { "$value": "{color.contrast.surface}", "$description": "Cards and panels" },
+    "surface-raised": { "$value": "{color.contrast.raised}", "$description": "Inset areas, tracks, skeletons" },
+    "border": { "$value": "{color.contrast.border}", "$description": "Dividers and card outlines" },
+    "text": { "$value": "{color.contrast.text}", "$description": "Primary text" },
+    "text-muted": { "$value": "{color.contrast.muted}", "$description": "Secondary text and labels" },
+    "accent": { "$value": "{color.contrast.accent}", "$description": "Work done by the agent; links; focus" },
+    "accent-soft": { "$value": "{color.contrast.accent-soft}", "$description": "Accent backgrounds" },
+    "handoff": { "$value": "{color.contrast.handoff}", "$description": "Hand-over to a person" },
+    "handoff-soft": { "$value": "{color.contrast.handoff-soft}", "$description": "Hand-over backgrounds" },
+    "neutral": { "$value": "{color.contrast.neutral}", "$description": "Abandoned, inactive" },
+    "danger": { "$value": "{color.contrast.danger}", "$description": "Errors" },
+    "danger-soft": { "$value": "{color.contrast.danger-soft}", "$description": "Error backgrounds" },
+    "success": { "$value": "{color.contrast.success}", "$description": "Positive change, live status" },
+    "success-soft": { "$value": "{color.contrast.success-soft}", "$description": "Positive backgrounds" },
+    "toolbar": { "$value": "{color.contrast.toolbar}", "$description": "Sticky page toolbar, translucent" },
+    "sidebar": { "$value": "{color.contrast.sidebar}", "$description": "Floating side menu, translucent" },
+    "seg-track": { "$value": "{color.contrast.seg-track}", "$description": "Track of segmented controls" },
+    "seg-on": { "$value": "{color.contrast.seg-on}", "$description": "Selected segment" },
+    "selected": { "$value": "{color.contrast.selected}", "$description": "Current item in a list or menu" },
+    "hover": { "$value": "{color.contrast.hover}", "$description": "Hovered item" },
+    "tooltip": { "$value": "{color.contrast.tooltip}", "$description": "Tooltip background" },
+    "on-tooltip": { "$value": "{color.contrast.on-tooltip}", "$description": "Tooltip text" },
+    "brand": { "$value": "#000000", "$description": "Comptoir logo tile" },
+    "on-brand": { "$value": "#FFFFFF", "$description": "Letter on the logo tile" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "card": { "$value": "0 0 0 1px #8E8E93", "$description": "Card elevation" },
+    "seg": { "$value": "0 0 0 1px #6C6C70", "$description": "Selected segment" },
+    "float": { "$value": "0 0 0 1px #8E8E93", "$description": "Floating side menu" }
   }
 }

@@ -12,7 +12,9 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
     <div role="group" aria-label="Period" className={styles.segmented}>
       {PERIODS.map(([id, label]) => (
         <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)} className={styles.segment}>
-          {label}
+          <span className="wl" data-label={label}>
+            {label}
+          </span>
         </button>
       ))}
     </div>

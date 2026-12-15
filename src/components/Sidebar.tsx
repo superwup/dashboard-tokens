@@ -19,6 +19,10 @@ interface SidebarProps {
   /** Whether the interface settings panel is open. */
   uiOpen: boolean
   onUiToggle: () => void
+  /** Interface settings: the menu can take the dark theme whatever the page uses. */
+  tone: string
+  /** Interface settings: how the current page is marked. */
+  active: string
 }
 
 const THEME_ICON: Record<Theme, ReactNode> = {
@@ -76,7 +80,7 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
   )
 }
 
-export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange, uiOpen, onUiToggle }: SidebarProps) {
+export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange, uiOpen, onUiToggle, tone, active }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
   const toggle = () =>
     setCollapsed((c) => {
@@ -88,12 +92,26 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
   const isCollapsed = collapsed && !narrow
 
   return (
-    <nav aria-label="Main" className={styles.sidebar} data-collapsed={isCollapsed || undefined}>
+    <nav
+      aria-label="Main"
+      className={styles.sidebar}
+      data-collapsed={isCollapsed || undefined}
+      data-tone={tone}
+      data-active={active}
+      // A dark menu simply takes the dark theme's tokens.
+      data-theme={tone === 'dark' ? 'dark' : undefined}
+    >
       <div className={styles.top}>
+        {/* The console is drawn as a desktop app window. */}
+        <span aria-hidden="true" className={styles.windowControls}>
+          <i />
+          <i />
+          <i />
+        </span>
         <div className={styles.brand}>
-          <span aria-hidden="true" className={styles.logo}>
+          <a href="#/" aria-label="Comptoir, go to Overview" className={styles.logo}>
             C
-          </span>
+          </a>
           <span className={styles.brandText}>
             <span className={styles.brandName}>Comptoir</span>
             <span className={styles.brandSub}>Support agent console</span>
@@ -107,12 +125,18 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
         </button>
       </div>
 
-      <ul className={styles.links}>
-        <NavLink href="#/" current={route === 'overview'} icon={<OverviewIcon />} label="Overview" />
-        <NavLink href="#/conversations" current={route === 'conversations'} icon={<ChatIcon />} label="Conversations" count={decisionCount} />
-        <NavLink href="#/knowledge" current={route === 'knowledge'} icon={<BookIcon />} label="Knowledge base" />
-        <NavLink href="#/settings" current={route === 'settings'} icon={<SlidersIcon />} label="Agent settings" />
-      </ul>
+      <div className={styles.sections}>
+        <span className={styles.section}>Supervise</span>
+        <ul className={styles.links}>
+          <NavLink href="#/" current={route === 'overview'} icon={<OverviewIcon />} label="Overview" />
+          <NavLink href="#/conversations" current={route === 'conversations'} icon={<ChatIcon />} label="Conversations" count={decisionCount} />
+        </ul>
+        <span className={styles.section}>Agent</span>
+        <ul className={styles.links}>
+          <NavLink href="#/knowledge" current={route === 'knowledge'} icon={<BookIcon />} label="Knowledge base" />
+          <NavLink href="#/settings" current={route === 'settings'} icon={<SlidersIcon />} label="Agent settings" />
+        </ul>
+      </div>
 
       <div className={styles.footer}>
         <div className={styles.status} tabIndex={isCollapsed ? 0 : undefined}>

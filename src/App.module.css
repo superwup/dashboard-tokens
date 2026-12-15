@@ -1,14 +1,17 @@
+/* The window: one grey everywhere, the floating menu on the left, the page on the right. */
 .app {
   min-height: 100vh;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  background: var(--color-bg);
 }
 
+/* No maximum width: every page ends at the same right margin. */
 .main {
-  flex: 1 1 560px;
+  flex: 999 1 560px;
   min-width: 0;
-  max-width: 1240px;
-  padding: var(--space-6) var(--layout-inset-x) var(--space-7);
+  padding: 0 var(--layout-inset-x) var(--space-7);
   display: flex;
   flex-direction: column;
   gap: var(--layout-stack);
@@ -16,6 +19,6 @@
 
 @media (max-width: 600px) {
   .main {
-    padding: var(--space-5) var(--space-4);
+    --layout-inset-x: var(--space-4);
   }
 }

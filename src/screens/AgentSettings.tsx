@@ -45,7 +45,9 @@ function Seg<T extends string | number>({ label, options, value, onChange }: Seg
           className={styles.opt}
         >
           {o.locked && <LockIcon />}
-          {o.label}
+          <span className="wl" data-label={o.label}>
+            {o.label}
+          </span>
         </button>
       ))}
     </div>

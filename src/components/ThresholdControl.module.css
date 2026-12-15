@@ -6,6 +6,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-m);
+  box-shadow: var(--shadow-card);
 }
 
 .slider {
@@ -64,7 +65,7 @@
 
 .primary,
 .secondary {
-  min-height: var(--size-touch);
+  min-height: var(--size-control);
   padding: 0 var(--space-4);
   border-radius: var(--radius-s);
   font-size: var(--font-size-s);

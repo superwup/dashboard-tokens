@@ -61,6 +61,8 @@ export function App() {
         onThemeChange={change}
         uiOpen={panelTone !== null}
         onUiToggle={toggleUi}
+        tone={ui.prefs.sideTone}
+        active={ui.prefs.sideActive}
       />
       <main className={styles.main}>
         {location.route === 'overview' && <Overview demo={demo} />}

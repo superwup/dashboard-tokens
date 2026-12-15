@@ -1,14 +1,14 @@
 {
-  "$description": "Theme-independent tokens: spacing, radius, typography.",
+  "$description": "Theme-independent tokens: spacing, radius, typography, sizes.",
   "space": {
     "$type": "dimension",
     "1": { "$value": "4px" },
     "2": { "$value": "8px" },
     "3": { "$value": "12px" },
     "4": { "$value": "16px" },
-    "5": { "$value": "24px" },
-    "6": { "$value": "32px" },
-    "7": { "$value": "48px" }
+    "5": { "$value": "20px" },
+    "6": { "$value": "28px" },
+    "7": { "$value": "40px" }
   },
   "layout": {
     "$type": "dimension",
@@ -17,51 +17,47 @@
   },
   "radius": {
     "$type": "dimension",
-    "s": { "$value": "6px" },
-    "m": { "$value": "10px" },
+    "s": { "$value": "8px" },
+    "m": { "$value": "14px" },
     "pill": { "$value": "999px" }
   },
   "font": {
     "family": {
       "$type": "fontFamily",
-      "body": { "$value": ["Inter", "system-ui", "sans-serif"] },
-      "display": { "$value": ["Space Grotesk", "Inter", "sans-serif"] }
+      "body": {
+        "$value": ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Inter", "system-ui", "sans-serif"]
+      },
+      "display": {
+        "$value": ["-apple-system", "BlinkMacSystemFont", "SF Pro Display", "Inter", "system-ui", "sans-serif"]
+      }
     },
     "size": {
       "$type": "dimension",
       "xs": { "$value": "12px" },
       "s": { "$value": "13px" },
-      "m": { "$value": "15px" },
+      "m": { "$value": "14px" },
       "l": { "$value": "17px" },
       "xl": { "$value": "20px" },
       "2xl": { "$value": "28px" },
-      "title": { "$value": "30px", "$description": "Page title (h1)" },
+      "title": { "$value": "17px", "$description": "Page title (h1), in the toolbar" },
       "section": { "$value": "17px", "$description": "Card and section titles (h2)" }
     },
     "weight": {
       "$type": "fontWeight",
       "regular": { "$value": 400 },
       "medium": { "$value": 500 },
-      "semibold": { "$value": 600 }
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
     }
   },
   "size": {
     "$type": "dimension",
-    "touch": { "$value": "44px", "$description": "Minimum touch target" },
+    "touch": { "$value": "44px", "$description": "Minimum touch target (rows, links on phones)" },
+    "control": { "$value": "32px", "$description": "Buttons and fields, at macOS size" },
     "sidebar": { "$value": "240px" },
     "nav-icon": { "$value": "18px", "$description": "Icon size in the side menu" },
-    "nav-item": { "$value": "44px", "$description": "Height of a side menu entry" },
-    "sidebar-collapsed": { "$value": "72px", "$description": "Sidebar width when collapsed to icons" }
-  },
-  "side-dark": {
-    "$type": "color",
-    "$description": "Dark side menu, an interface settings preset. Same in every theme.",
-    "surface": { "$value": "#14171C" },
-    "raised": { "$value": "#252A33" },
-    "border": { "$value": "#2A2F38" },
-    "text": { "$value": "#E9EBEF" },
-    "muted": { "$value": "#A9B1BE" },
-    "accent-soft": { "$value": "#26304F" },
-    "logo-ring": { "$value": "#3A404B" }
+    "nav-item": { "$value": "36px", "$description": "Height of a side menu entry" },
+    "sidebar-collapsed": { "$value": "72px", "$description": "Sidebar width when collapsed to icons" },
+    "sidebar-inset": { "$value": "18px", "$description": "Gap between the floating side menu and the window edges" }
   }
 }

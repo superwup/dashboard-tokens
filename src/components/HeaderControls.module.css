@@ -1,16 +1,16 @@
 .segmented {
   display: flex;
-  padding: 3px;
+  padding: 2px;
   gap: 2px;
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-s);
+  background: var(--color-seg-track);
+  border-radius: 9px;
 }
 
 .segment {
   min-height: 32px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 5px;
+  border-radius: 7px;
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-s);
@@ -19,8 +19,8 @@
 }
 
 .segment[aria-pressed='true'] {
-  background: var(--color-surface);
+  background: var(--color-seg-on);
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-seg);
 }

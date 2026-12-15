@@ -56,7 +56,9 @@ export function InterfacePanel({ tone, prefs, isDefault, unsaved, onSet, onReset
                   {setting.options.map((o) => (
                     <button key={o.id} type="button" aria-pressed={o.id === current.id} onClick={() => onSet(setting.key, o.id)} className={styles.opt}>
                       {o.swatch && <span aria-hidden="true" className={styles.swatch} style={{ background: o.swatch }} />}
-                      {o.label}
+                      <span className="wl" data-label={o.label}>
+                        {o.label}
+                      </span>
                     </button>
                   ))}
                 </div>

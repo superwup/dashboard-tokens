@@ -1,23 +1,43 @@
+/*
+ * The page header is the window toolbar: it stays at the top while the page
+ * scrolls, translucent over the content. Every page puts its title at the same
+ * place on the left; controls sit on the right.
+ */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  margin: 0 calc(-1 * var(--layout-inset-x));
+  padding: 20px var(--layout-inset-x) 18px;
+  min-height: 68px;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-5);
+  background: var(--color-toolbar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .titles {
+  margin-right: auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 1px;
 }
 
 .title {
   font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
 .subtitle {
-  font-size: var(--font-size-s);
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
@@ -25,7 +45,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
 }
 
 .stack {
@@ -65,7 +85,7 @@
 
 .primary {
   margin-top: var(--space-2);
-  min-height: var(--size-touch);
+  min-height: var(--size-control);
   display: inline-flex;
   align-items: center;
   padding: 0 var(--space-5);

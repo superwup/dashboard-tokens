@@ -1,82 +1,37 @@
 {
-  "$description": "Semantic colors for the light theme. Same names in both themes; only the referenced primitives change.",
+  "$description": "Semantic tokens for the light theme. Same names in every theme; only the referenced palette changes.",
   "color": {
     "$type": "color",
-    "bg": {
-      "$value": "{color.gray.50}",
-      "$description": "Page background"
-    },
-    "surface": {
-      "$value": "{color.white}",
-      "$description": "Cards, panels, sidebar"
-    },
-    "surface-raised": {
-      "$value": "{color.gray.100}",
-      "$description": "Inset areas, tracks, skeletons"
-    },
-    "border": {
-      "$value": "{color.gray.200}",
-      "$description": "Dividers and card outlines"
-    },
-    "text": {
-      "$value": "{color.gray.900}",
-      "$description": "Primary text"
-    },
-    "text-muted": {
-      "$value": "{color.gray.600}",
-      "$description": "Secondary text and labels (4.5:1 on surface)"
-    },
-    "accent": {
-      "$value": "{color.blue.600}",
-      "$description": "Work done by the agent; links; focus"
-    },
-    "accent-soft": {
-      "$value": "{color.blue.100}",
-      "$description": "Selected navigation, accent backgrounds"
-    },
-    "handoff": {
-      "$value": "{color.orange.700}",
-      "$description": "Work handed to a human; needs attention"
-    },
-    "handoff-soft": {
-      "$value": "{color.orange.100}",
-      "$description": "Background of hand-off badges"
-    },
-    "neutral": {
-      "$value": "{color.gray.400}",
-      "$description": "Abandoned or inactive"
-    },
-    "danger": {
-      "$value": "{color.red.700}",
-      "$description": "Errors"
-    },
-    "danger-soft": {
-      "$value": "{color.red.100}",
-      "$description": "Error backgrounds"
-    },
-    "success": {
-      "$value": "{color.green.700}",
-      "$description": "Positive change, healthy status"
-    },
-    "success-soft": {
-      "$value": "{color.green.100}",
-      "$description": "Success backgrounds"
-    },
-    "brand": {
-      "$value": "{color.gray.900}",
-      "$description": "Comptoir mark: black square"
-    },
-    "on-brand": {
-      "$value": "{color.white}",
-      "$description": "Letter on the brand mark"
-    },
-    "tooltip": {
-      "$value": "{color.gray.900}",
-      "$description": "Tooltip background"
-    },
-    "on-tooltip": {
-      "$value": "{color.white}",
-      "$description": "Tooltip text"
-    }
+    "bg": { "$value": "{color.light.bg}", "$description": "Page background, one grey across the whole window" },
+    "surface": { "$value": "{color.light.surface}", "$description": "Cards and panels" },
+    "surface-raised": { "$value": "{color.light.raised}", "$description": "Inset areas, tracks, skeletons" },
+    "border": { "$value": "{color.light.border}", "$description": "Dividers and card outlines" },
+    "text": { "$value": "{color.light.text}", "$description": "Primary text" },
+    "text-muted": { "$value": "{color.light.muted}", "$description": "Secondary text and labels" },
+    "accent": { "$value": "{color.light.accent}", "$description": "Work done by the agent; links; focus" },
+    "accent-soft": { "$value": "{color.light.accent-soft}", "$description": "Accent backgrounds" },
+    "handoff": { "$value": "{color.light.handoff}", "$description": "Hand-over to a person" },
+    "handoff-soft": { "$value": "{color.light.handoff-soft}", "$description": "Hand-over backgrounds" },
+    "neutral": { "$value": "{color.light.neutral}", "$description": "Abandoned, inactive" },
+    "danger": { "$value": "{color.light.danger}", "$description": "Errors" },
+    "danger-soft": { "$value": "{color.light.danger-soft}", "$description": "Error backgrounds" },
+    "success": { "$value": "{color.light.success}", "$description": "Positive change, live status" },
+    "success-soft": { "$value": "{color.light.success-soft}", "$description": "Positive backgrounds" },
+    "toolbar": { "$value": "{color.light.toolbar}", "$description": "Sticky page toolbar, translucent" },
+    "sidebar": { "$value": "{color.light.sidebar}", "$description": "Floating side menu, translucent" },
+    "seg-track": { "$value": "{color.light.seg-track}", "$description": "Track of segmented controls" },
+    "seg-on": { "$value": "{color.light.seg-on}", "$description": "Selected segment" },
+    "selected": { "$value": "{color.light.selected}", "$description": "Current item in a list or menu" },
+    "hover": { "$value": "{color.light.hover}", "$description": "Hovered item" },
+    "tooltip": { "$value": "{color.light.tooltip}", "$description": "Tooltip background" },
+    "on-tooltip": { "$value": "{color.light.on-tooltip}", "$description": "Tooltip text" },
+    "brand": { "$value": "#000000", "$description": "Comptoir logo tile" },
+    "on-brand": { "$value": "#FFFFFF", "$description": "Letter on the logo tile" }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "card": { "$value": "0 0 0 .5px rgba(0,0,0,.03), 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05)", "$description": "Card elevation" },
+    "seg": { "$value": "0 3px 8px rgba(0,0,0,.10), 0 1px 1px rgba(0,0,0,.04)", "$description": "Selected segment" },
+    "float": { "$value": "0 0 0 .5px rgba(0,0,0,.04), 0 8px 30px rgba(0,0,0,.08)", "$description": "Floating side menu" }
   }
 }
