@@ -9,7 +9,7 @@ import { useConsoleState } from './state/console.ts'
 import { Conversations } from './screens/Conversations.tsx'
 import { Overview } from './screens/Overview.tsx'
 import { AgentSettings } from './screens/AgentSettings.tsx'
-import { KnowledgeBase } from './screens/OutOfScope.tsx'
+import { KnowledgeBase } from './screens/KnowledgeBase.tsx'
 import styles from './App.module.css'
 
 const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').map((c) => c.id)
