@@ -11,7 +11,7 @@ export type Level = 0 | 1 | 2 | 3 | 4
 export const LEVELS: { short: string; name: string; does: string; guarantee: string }[] = [
   { short: 'Answer', name: 'Answer only', does: 'Explains and answers. Touches nothing.', guarantee: 'the sources behind each answer.' },
   { short: 'Draft', name: 'Draft for review', does: 'Prepares the action but never runs it.', guarantee: 'the full draft before anything happens.' },
-  { short: 'Approve', name: 'Act after approval', does: 'Runs the action after an explicit yes from your team.', guarantee: 'a confirmation that matches the risk.' },
+  { short: 'Approve', name: 'Act after approval', does: 'Runs the action once your team says yes.', guarantee: 'a confirmation that matches the risk.' },
   { short: 'Report', name: 'Act, then report', does: 'Runs the action, then tells your team.', guarantee: 'a readable log and an undo for 24 hours.' },
   { short: 'Alone', name: 'Act alone within limits', does: 'Runs the action alone, inside limits you set.', guarantee: 'visible limits, an alert when it steps out, and an instant stop.' },
 ]

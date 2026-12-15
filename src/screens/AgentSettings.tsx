@@ -1,4 +1,5 @@
 import { useId, useState, type CSSProperties } from 'react'
+import { useElementHeight } from '../hooks/useElementHeight.ts'
 import { LockIcon, ShieldIcon } from '../components/Icons.tsx'
 import {
   ACTIONS,
@@ -79,6 +80,7 @@ export function AgentSettings() {
   const [basis, setBasis] = useState(policy)
   const [selected, setSelected] = useState<ActionId>('refundIn')
   const ids = useId()
+  const [toolbar, toolbarHeight] = useElementHeight<HTMLElement>()
 
   // When the policy changes elsewhere (applied, undone, or from Conversations), start again from it.
   if (basis !== policy) {
@@ -115,7 +117,7 @@ export function AgentSettings() {
 
   return (
     <>
-      <header className={overview.header}>
+      <header ref={toolbar} className={overview.header}>
         <div className={overview.titles}>
           <h1 className={overview.title}>Agent settings</h1>
           <p className={`${overview.subtitle} ${styles.lede}`}>
@@ -138,22 +140,18 @@ export function AgentSettings() {
         </ul>
       </section>
 
-      <section aria-labelledby={`${ids}-levels`} className={styles.levelsBlock}>
+      {/* A compact legend that stays under the toolbar while you go through the actions. */}
+      <section aria-labelledby={`${ids}-levels`} className={styles.levelsBlock} style={{ top: toolbarHeight }}>
         <h2 id={`${ids}-levels`} className={styles.h2}>
           Levels of autonomy
         </h2>
         <ol className={styles.levels}>
           {LEVELS.map((lv, i) => (
-            <li key={lv.name} className={styles.level}>
-              <div className={styles.levelHead}>
-                <span aria-hidden="true" className={styles.meter} style={{ '--fill': `${i * 25}%` } as CSSProperties} />
-                <strong>{lv.name}</strong>
-              </div>
-              <span className={styles.muted}>{lv.does}</span>
-              <span>
-                <span className={styles.muted}>You get: </span>
-                {lv.guarantee}
-              </span>
+            <li key={lv.name} title={`You get: ${lv.guarantee}`} className={styles.level}>
+              <span aria-hidden="true" className={styles.meter} style={{ '--fill': `${i * 25}%` } as CSSProperties} />
+              <strong className={styles.levelName}>{lv.name}</strong>
+              <span className={styles.levelDoes}>{lv.does}</span>
+              <span className="visually-hidden">You get: {lv.guarantee}</span>
             </li>
           ))}
         </ol>

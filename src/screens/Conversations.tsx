@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
+import { useElementHeight } from '../hooks/useElementHeight.ts'
 import { fetchConversations, type DemoState } from '../data/api.ts'
 import { flipsAt, rowStatus, type RowStatus } from '../data/status.ts'
 import { HANDOFF_REASON_SHORT, type Conversation, type HandoffReason } from '../data/types.ts'
@@ -48,15 +49,7 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
   const [reason, setReason] = useState<HandoffReason | 'all'>('all')
   const [shown, setShown] = useState(PAGE)
   // The detail panel sticks just under the toolbar, whatever height the filters take.
-  const toolbar = useRef<HTMLElement>(null)
-  const [toolbarHeight, setToolbarHeight] = useState(0)
-  useLayoutEffect(() => {
-    const el = toolbar.current
-    if (!el) return
-    const observer = new ResizeObserver(() => setToolbarHeight(el.offsetHeight))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  const [toolbar, toolbarHeight] = useElementHeight<HTMLElement>()
 
   const all = useMemo(() => (load.status === 'ready' ? [...load.data].sort(byPriority) : []), [load])
   const q = query.trim().toLowerCase()
