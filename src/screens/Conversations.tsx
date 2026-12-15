@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { fetchConversations, type DemoState } from '../data/api.ts'
 import { flipsAt, rowStatus, type RowStatus } from '../data/status.ts'
 import { HANDOFF_REASON_SHORT, type Conversation, type HandoffReason } from '../data/types.ts'
@@ -47,6 +47,16 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
   const [query, setQuery] = useState('')
   const [reason, setReason] = useState<HandoffReason | 'all'>('all')
   const [shown, setShown] = useState(PAGE)
+  // The detail panel sticks just under the toolbar, whatever height the filters take.
+  const toolbar = useRef<HTMLElement>(null)
+  const [toolbarHeight, setToolbarHeight] = useState(0)
+  useLayoutEffect(() => {
+    const el = toolbar.current
+    if (!el) return
+    const observer = new ResizeObserver(() => setToolbarHeight(el.offsetHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const all = useMemo(() => (load.status === 'ready' ? [...load.data].sort(byPriority) : []), [load])
   const q = query.trim().toLowerCase()
@@ -70,38 +80,13 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
 
   return (
     <>
-      <header className={overview.header}>
+      <header ref={toolbar} className={overview.header}>
         <div className={overview.titles}>
           <h1 className={overview.title}>Conversations</h1>
           <p className={overview.subtitle}>Every conversation the agent touched in the last 30 days. Start with the ones waiting for your decision.</p>
         </div>
-      </header>
-
-      {load.status === 'error' && <ErrorState title="Conversations could not load" message={load.message} onRetry={retry} />}
-
-      {load.status === 'loading' && (
-        <div aria-busy="true" className={styles.skeletons}>
-          <span className="visually-hidden" role="status">
-            Loading conversations
-          </span>
-          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-            <div key={n} className={styles.skeletonRow}>
-              <div className="skeleton" style={{ height: 14, width: '30%' }} />
-              <div className="skeleton" style={{ height: 14, width: '18%' }} />
-              <div className="skeleton" style={{ height: 14, width: '14%' }} />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {load.status === 'ready' && all.length === 0 && (
-        <EmptyState icon={<ChatIcon size={32} />} title="No conversations yet">
-          The agent has not answered any customer in the last 30 days. Conversations appear here as soon as a support inbox is connected.
-        </EmptyState>
-      )}
-
-      {load.status === 'ready' && all.length > 0 && (
-        <>
+        {/* The filters stay in the toolbar while the list scrolls. */}
+        {load.status === 'ready' && all.length > 0 && (
           <section aria-label="Filters" className={styles.filters}>
             <div role="group" aria-label="Status" className={styles.tabs}>
               {TABS.map(([id, label]) => (
@@ -135,6 +120,34 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
               </button>
             )}
           </section>
+        )}
+      </header>
+
+      {load.status === 'error' && <ErrorState title="Conversations could not load" message={load.message} onRetry={retry} />}
+
+      {load.status === 'loading' && (
+        <div aria-busy="true" className={styles.skeletons}>
+          <span className="visually-hidden" role="status">
+            Loading conversations
+          </span>
+          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+            <div key={n} className={styles.skeletonRow}>
+              <div className="skeleton" style={{ height: 14, width: '30%' }} />
+              <div className="skeleton" style={{ height: 14, width: '18%' }} />
+              <div className="skeleton" style={{ height: 14, width: '14%' }} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {load.status === 'ready' && all.length === 0 && (
+        <EmptyState icon={<ChatIcon size={32} />} title="No conversations yet">
+          The agent has not answered any customer in the last 30 days. Conversations appear here as soon as a support inbox is connected.
+        </EmptyState>
+      )}
+
+      {load.status === 'ready' && all.length > 0 && (
+        <>
 
           <ThresholdControl
             applied={threshold}
@@ -147,7 +160,7 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
             total={all.length}
           />
 
-          <div className={styles.split} data-open={selected ? true : undefined}>
+          <div className={styles.split} data-open={selected ? true : undefined} style={{ '--toolbar-height': `${toolbarHeight}px` } as CSSProperties}>
             <section aria-label="Conversation list" className={styles.list}>
               {rows.length === 0 ? (
                 <div className={styles.noResults}>
