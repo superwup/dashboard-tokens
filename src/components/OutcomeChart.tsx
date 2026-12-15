@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { ChartBucket } from '../data/metrics.ts'
 import styles from './OutcomeChart.module.css'
 
@@ -38,9 +39,10 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
   const summary =
     `Stacked bars of conversations per ${unit}, from ${buckets[0]?.label} to ${buckets.at(-1)?.label}. ` +
     `The agent resolves most conversations; hand-offs to humans range from ${Math.min(...handed)} to ${Math.max(...handed)} per ${unit}.`
-  // At most about eight labels, so they never overlap.
-  const step = Math.max(1, Math.ceil(buckets.length / 8))
-  const minWidth = buckets.length * 14
+  // At most about six labels, so they never overlap.
+  const step = Math.max(1, Math.ceil(buckets.length / 6))
+  // Each bar keeps a minimum width; the chart scrolls sideways only past that.
+  const bars = { '--bars': buckets.length } as CSSProperties
 
   return (
     <div className={styles.chart}>
@@ -53,7 +55,7 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
         ))}
       </div>
       <div className={styles.scroll}>
-        <div role="img" aria-label={summary} className={styles.plot} style={{ minWidth }}>
+        <div role="img" aria-label={summary} className={styles.plot} style={bars}>
           {ticks.map((t) => (
             <span key={t} aria-hidden="true" className={styles.grid} style={{ bottom: `${(t / top) * 100}%` }} />
           ))}
@@ -75,7 +77,7 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
             </div>
           ))}
         </div>
-        <div aria-hidden="true" className={styles.axis} style={{ minWidth }}>
+        <div aria-hidden="true" className={styles.axis} style={bars}>
           {buckets.map((b, i) => (
             <span key={b.span}>{i % step === 0 ? b.label : ''}</span>
           ))}

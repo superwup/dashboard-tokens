@@ -167,3 +167,20 @@
   font-size: 11px;
   color: var(--color-text-muted);
 }
+
+.plot,
+.axis {
+  min-width: calc(var(--bars) * 14px);
+}
+
+/* Phones: thinner bars, so 30 days fit the screen without scrolling sideways. */
+@media (max-width: 700px) {
+  .plot,
+  .axis {
+    min-width: calc(var(--bars) * 7px);
+  }
+  .plot,
+  .axis {
+    gap: 2px;
+  }
+}
