@@ -1,4 +1,4 @@
-import { MIN_REVIEWS_TO_RATE, TRIAL_DAYS, type MarketAgent } from '../data/marketplace.ts'
+import { MIN_REVIEWS_TO_RATE, TRIAL_DAYS, priceInclVat, type MarketAgent } from '../data/marketplace.ts'
 import { CheckIcon, LockIcon } from './Icons.tsx'
 import styles from './AgentCard.module.css'
 
@@ -7,6 +7,7 @@ const STATUS_LABEL = {
   trial: 'Trial',
   approval: 'Waiting for approval',
   failed: 'Activation failed',
+  installed: 'Installed',
 } as const
 
 function Rating({ rating, reviews }: { rating: number; reviews: number }) {
@@ -37,6 +38,15 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
   const act = (action: string) => () => onAction(agent.id, action)
   switch (s.kind) {
     case 'available':
+      if (agent.price === null)
+        return (
+          <footer className={styles.footer}>
+            <p className={styles.note}>Free, included in your plan. It starts as soon as an admin adds it.</p>
+            <button type="button" className={styles.primary} onClick={act('add')}>
+              Add agent
+            </button>
+          </footer>
+        )
       return (
         <footer className={styles.footer}>
           <p className={styles.note}>
@@ -52,7 +62,7 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
       return (
         <footer className={styles.footer}>
           <p className={styles.note}>
-            Trial ends on {s.endsOn}. Reminder on {s.reminderOn}. First charge of {agent.price} on {s.firstCharge} unless you cancel; if you
+            Trial ends on {s.endsOn}. Reminder on {s.reminderOn}. First charge of {priceInclVat(agent)} on {s.firstCharge} unless you cancel; if you
             do, the agent keeps working until the end of the trial.
           </p>
           <button type="button" className={styles.secondary} onClick={act('cancel')}>
@@ -69,6 +79,15 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
           </p>
           <button type="button" className={styles.secondary} onClick={act('remind')}>
             Remind {s.approver.split(' ')[0]}
+          </button>
+        </footer>
+      )
+    case 'installed':
+      return (
+        <footer className={styles.footer}>
+          <p className={styles.note}>Running since {s.since}. {agent.price === null ? 'Free, included in your plan.' : 'Billed monthly.'}</p>
+          <button type="button" className={styles.secondary} onClick={act('settings')}>
+            Agent settings
           </button>
         </footer>
       )
@@ -148,7 +167,13 @@ export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (
       </div>
 
       <p className={styles.price}>
-        <strong>{agent.price}</strong> per month, VAT included
+        {agent.price === null ? (
+          <strong>Free</strong>
+        ) : (
+          <>
+            <strong>{priceInclVat(agent)}</strong> per month, VAT included
+          </>
+        )}
       </p>
 
       <Footer agent={agent} onAction={onAction} />

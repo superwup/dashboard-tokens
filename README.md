@@ -14,7 +14,7 @@ All data is fictional and generated in the browser. There is no backend.
 | **Conversations** | Works through the hand-overs first: reads what the agent did, then approves, edits, takes over or sends the reply back with an instruction. Moves the confidence threshold and sees how many conversations would switch side before applying it. |
 | **Knowledge base** | Sees which articles the agent uses, which ones it searched for and could not find, and decides who writes the missing ones. |
 | **Agent settings** | Sets, action by action, how much the agent may do on its own. Nothing changes until the change is applied, and the latest change can be undone. |
-| **Marketplace** | Adds agents to the workspace. Each card says what the agent does on its own and what always waits for a person, before the price. It also covers a trial that turns paid, a purchase waiting for someone's approval, and an activation that failed and is not billed. |
+| **Marketplace** | Browses add-on agents by need, searches, filters free or paid, and sorts (ratings count only from 10 reviews). Each agent states what it does on its own and what always waits for a person. Selected agents gather in a selection bar; owned agents show their state: trial, waiting for approval, failed activation (not billed) or installed. |
 
 ## Design decisions
 

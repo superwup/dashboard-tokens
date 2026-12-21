@@ -1,0 +1,233 @@
+/* A catalogue entry: compact, scannable, scope one click away. Semantic tokens only. */
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-card);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.mono {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-s);
+  font-size: var(--font-size-s);
+  font-weight: var(--font-weight-bold);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.mono[data-need='paid'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.mono[data-need='books'] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--font-size-l);
+  line-height: 1.25;
+}
+
+.meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.price {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.price strong {
+  font-size: var(--font-size-l);
+  color: var(--color-text);
+}
+
+.summary {
+  font-weight: var(--font-weight-semibold);
+}
+
+.facts,
+.scope ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-s);
+}
+
+.facts li,
+.scope li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.iconSafe,
+.iconPlain {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--color-success);
+}
+
+.iconSafe svg {
+  width: 15px;
+  height: 15px;
+}
+
+.iconPlain {
+  color: var(--color-text-muted);
+}
+
+.scope {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+}
+
+.scope h4 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.iconAlone,
+.iconWaits {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+
+.iconAlone {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.iconWaits {
+  background: var(--color-handoff-soft);
+  color: var(--color-handoff);
+}
+
+.bottom {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.rating {
+  margin-right: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.rating strong {
+  color: var(--color-text);
+}
+
+.new {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.add,
+.added,
+.owned {
+  min-height: var(--size-control);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.add {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.added {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.owned {
+  background: var(--color-seg-track);
+  color: var(--color-text);
+}
+
+.owned[data-status='failed'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.owned[data-status='approval'] {
+  background: var(--color-handoff-soft);
+  color: var(--color-handoff);
+}
+
+@media (max-width: 800px) {
+  .add,
+  .added,
+  .owned {
+    min-height: var(--size-touch);
+  }
+}
