@@ -1,0 +1,214 @@
+/* A marketplace agent: scope first, then price, then what happens next. Semantic tokens only. */
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-card);
+}
+
+.card[data-status='failed'] {
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: var(--font-size-section);
+}
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.rating strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.new {
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.badge {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  background: var(--color-seg-track);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.badge[data-status='trial'] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.badge[data-status='approval'] {
+  background: var(--color-handoff-soft);
+  color: var(--color-handoff);
+}
+
+.badge[data-status='failed'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.summary {
+  color: var(--color-text);
+}
+
+.scope {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
+}
+
+.scopeTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-s);
+}
+
+.list li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.iconAlone,
+.iconWaits {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+
+.iconAlone {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.iconWaits {
+  background: var(--color-handoff-soft);
+  color: var(--color-handoff);
+}
+
+.price {
+  font-size: var(--font-size-s);
+  color: var(--color-text-muted);
+}
+
+.price strong {
+  font-size: var(--font-size-l);
+  color: var(--color-text);
+}
+
+.footer {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.failed {
+  margin: auto calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top-color: transparent;
+  border-radius: 0 0 var(--radius-m) var(--radius-m);
+  background: var(--color-danger-soft);
+}
+
+.note {
+  flex: 1 1 240px;
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.failed .note {
+  color: var(--color-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.primary,
+.secondary {
+  min-height: var(--size-control);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.secondary {
+  background: var(--color-seg-track);
+  color: var(--color-text);
+}
+
+@media (max-width: 800px) {
+  .primary,
+  .secondary {
+    min-height: var(--size-touch);
+  }
+}

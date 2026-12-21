@@ -1,10 +1,10 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
 import { NEXT_THEME, THEMES, THEME_LABEL, type Theme } from '../hooks/useTheme.ts'
-import { BookIcon, ChatIcon, ContrastIcon, MoonIcon, OverviewIcon, PaletteIcon, SidebarIcon, SlidersIcon, SunIcon } from './Icons.tsx'
+import { BookIcon, ChatIcon, ContrastIcon, MoonIcon, OverviewIcon, PaletteIcon, SidebarIcon, SlidersIcon, StoreIcon, SunIcon } from './Icons.tsx'
 import styles from './Sidebar.module.css'
 
-export type Route = 'overview' | 'conversations' | 'knowledge' | 'settings'
+export type Route = 'overview' | 'conversations' | 'knowledge' | 'settings' | 'marketplace'
 
 interface SidebarProps {
   route: Route
@@ -135,6 +135,7 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
         <ul className={styles.links}>
           <NavLink href="#/knowledge" current={route === 'knowledge'} icon={<BookIcon />} label="Knowledge base" />
           <NavLink href="#/settings" current={route === 'settings'} icon={<SlidersIcon />} label="Agent settings" />
+          <NavLink href="#/marketplace" current={route === 'marketplace'} icon={<StoreIcon />} label="Marketplace" />
         </ul>
       </div>
 

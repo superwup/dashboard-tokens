@@ -10,6 +10,7 @@ import { Conversations } from './screens/Conversations.tsx'
 import { Overview } from './screens/Overview.tsx'
 import { AgentSettings } from './screens/AgentSettings.tsx'
 import { KnowledgeBase } from './screens/KnowledgeBase.tsx'
+import { Marketplace } from './screens/Marketplace.tsx'
 import styles from './App.module.css'
 
 const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').map((c) => c.id)
@@ -18,7 +19,7 @@ const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting')
 function parseHash(): { route: Route; id?: string } {
   const [, page, id] = window.location.hash.split('/')
   if (page === 'conversations') return { route: 'conversations', id: id || undefined }
-  if (page === 'knowledge' || page === 'settings') return { route: page }
+  if (page === 'knowledge' || page === 'settings' || page === 'marketplace') return { route: page }
   return { route: 'overview' }
 }
 
@@ -69,6 +70,7 @@ export function App() {
         {location.route === 'conversations' && <Conversations demo={demo} selectedId={location.id} onSelect={select} />}
         {location.route === 'knowledge' && <KnowledgeBase demo={demo} />}
         {location.route === 'settings' && <AgentSettings demo={demo} />}
+        {location.route === 'marketplace' && <Marketplace demo={demo} />}
       </main>
     </div>
   )
