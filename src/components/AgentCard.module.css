@@ -71,6 +71,11 @@
   color: var(--color-success);
 }
 
+.badge[data-status='installed'] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
 .badge[data-status='approval'] {
   background: var(--color-handoff-soft);
   color: var(--color-handoff);
