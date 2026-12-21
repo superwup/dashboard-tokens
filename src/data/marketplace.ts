@@ -12,7 +12,7 @@ export const TRIAL_DAYS = 14
 export type AgentStatus =
   /** Can be added: the trial starts once the agent is ready, not at checkout (OD-07). */
   | { kind: 'available' }
-  /** In trial: it turns paid on its own, with a reminder first (OD-03). */
+  /** In trial: it turns paid on its own, with a reminder first (OD-03). Cancelling keeps it active to the end of the trial (OD-04). */
   | { kind: 'trial'; endsOn: string; reminderOn: string; firstCharge: string }
   /** The person who asked cannot buy: someone with billing rights approves this exact offer (OD-05). */
   | { kind: 'approval'; approver: string; requestedBy: string; validUntil: string }

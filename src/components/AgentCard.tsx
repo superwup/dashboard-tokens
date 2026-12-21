@@ -52,7 +52,8 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
       return (
         <footer className={styles.footer}>
           <p className={styles.note}>
-            Trial ends on {s.endsOn}. Reminder on {s.reminderOn}. First charge of {agent.price} on {s.firstCharge} unless you cancel.
+            Trial ends on {s.endsOn}. Reminder on {s.reminderOn}. First charge of {agent.price} on {s.firstCharge} unless you cancel; if you
+            do, the agent keeps working until the end of the trial.
           </p>
           <button type="button" className={styles.secondary} onClick={act('cancel')}>
             Cancel trial

@@ -15,7 +15,10 @@ import styles from './Marketplace.module.css'
 
 const CONFIRM: Record<string, (a: MarketAgent) => string> = {
   trial: (a) => `${a.name}: trial requested. It starts once the agent is ready.`,
-  cancel: (a) => `${a.name}: trial cancelled. Nothing will be charged.`,
+  cancel: (a) =>
+    a.status.kind === 'trial'
+      ? `${a.name}: trial cancelled. It keeps working until ${a.status.endsOn}, and nothing will be charged.`
+      : `${a.name}: trial cancelled. Nothing will be charged.`,
   remind: (a) => (a.status.kind === 'approval' ? `Reminder sent to ${a.status.approver}.` : 'Reminder sent.'),
   remove: (a) => `${a.name} removed. Your other agents are unchanged.`,
   support: () => 'Support has the activation log and will reply within one working day.',
