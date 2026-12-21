@@ -1,0 +1,15 @@
+/* Marketplace: a grid of agent cards. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.toast {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-s);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-size: var(--font-size-s);
+}

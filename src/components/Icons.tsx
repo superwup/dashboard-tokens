@@ -112,6 +112,14 @@ export const LockIcon = ({ size = 12 }: { size?: number }) => (
   </svg>
 )
 
+export const StoreIcon = () => (
+  <svg {...base}>
+    <path d="M4 9h16l-1.5-5h-13z" />
+    <path d="M5 9v11h14V9" />
+    <path d="M10 20v-6h4v6" />
+  </svg>
+)
+
 export const ShieldIcon = () => (
   <svg {...base}>
     <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" />
