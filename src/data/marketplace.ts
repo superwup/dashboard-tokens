@@ -4,7 +4,7 @@
  * Catalogue prices exclude VAT (20%). All names, people and figures are fictional.
  */
 
-/** Below this many reviews, an agent is not ranked by its rating (decision OD-06). */
+/** Below this many reviews, an agent is not ranked by its rating. */
 export const MIN_REVIEWS_TO_RATE = 10
 
 export const TRIAL_DAYS = 14
@@ -19,13 +19,13 @@ export const NEEDS: { id: NeedId; title: string; desc: string }[] = [
 ]
 
 export type AgentStatus =
-  /** Can be added: the trial starts once the agent is ready, not at checkout (OD-07). */
+  /** Can be added: the trial starts once the agent is ready, not at checkout. */
   | { kind: 'available' }
-  /** In trial: it turns paid on its own, with a reminder first (OD-03); cancelling keeps it active to the end (OD-04). */
+  /** In trial: it turns paid on its own, with a reminder first; cancelling keeps it active to the end. */
   | { kind: 'trial'; endsOn: string; reminderOn: string; firstCharge: string }
-  /** The person who asked cannot buy: someone with billing rights approves this exact offer (OD-05). */
+  /** The person who asked cannot buy: someone with billing rights approves this exact offer. */
   | { kind: 'approval'; approver: string; requestedBy: string; validUntil: string }
-  /** Activation failed: nothing is billed until the agent works (OD-08), and it can be removed alone (OD-11). */
+  /** Activation failed: nothing is billed until the agent works, and it can be removed alone. */
   | { kind: 'failed'; since: string }
   /** Installed and running (free agents have no trial). */
   | { kind: 'installed'; since: string }

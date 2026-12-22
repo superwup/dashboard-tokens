@@ -43,7 +43,7 @@ const matches = (a: MarketAgent, q: string) =>
 function sortAgents(list: MarketAgent[], sort: Sort) {
   const s = [...list]
   if (sort === 'price') return s.sort((a, b) => (a.price ?? 0) - (b.price ?? 0) || a.name.localeCompare(b.name))
-  // Decision OD-06: an agent is ranked by its rating only from 10 reviews; the others come after, marked New.
+  // An agent is ranked by its rating only from 10 reviews; the others come after, marked New.
   const rated = (a: MarketAgent) => (a.reviews >= MIN_REVIEWS_TO_RATE ? 1 : 0)
   if (sort === 'rating') return s.sort((a, b) => rated(b) - rated(a) || b.rating - a.rating)
   return s.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || rated(b) - rated(a) || b.reviews - a.reviews)

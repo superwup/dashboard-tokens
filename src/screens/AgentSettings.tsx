@@ -69,7 +69,7 @@ function describe(from: AgentPolicy, to: AgentPolicy): string[] {
   }
   const l = from.refundLimits
   const m = to.refundLimits
-  if (l.days !== m.days || l.amount !== m.amount) lines.push(`Refund within limits: ${l.days} days, ${l.amount} € → ${m.days} days, ${m.amount} €`)
+  if (l.days !== m.days || l.amount !== m.amount) lines.push(`Refund within limits: ${l.days} days, €${l.amount} → ${m.days} days, €${m.amount}`)
   const i = from.identity
   const j = to.identity
   if (i.name !== j.name || i.tone !== j.tone) lines.push(`Agent identity: ${i.name}, ${i.tone} → ${j.name}, ${j.tone}`)
@@ -302,7 +302,7 @@ function AgentSettingsView() {
                   label="Maximum amount"
                   value={draft.refundLimits.amount}
                   onChange={(amount) => setLimits({ amount })}
-                  options={[100, 250, 500].map((a) => ({ value: a, label: `${a} €` }))}
+                  options={[100, 250, 500].map((a) => ({ value: a, label: `€${a}` }))}
                 />
               </div>
               <span className={styles.note}>Outside these limits, refunds always wait for a person.</span>
@@ -350,7 +350,7 @@ function AgentSettingsView() {
           <span className={styles.note}>Preview: first reply to Ember Bakery</span>
           <div className={styles.bubble}>
             <span>
-              {TONE_PREVIEW[draft.identity.tone]} — {name}
+              {TONE_PREVIEW[draft.identity.tone]} - {name}
             </span>
             <span className={styles.note}>
               {name} is Comptoir’s AI assistant. Reply “person” at any time to talk to someone from the team.

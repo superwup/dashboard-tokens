@@ -86,7 +86,7 @@ export interface PolicyChange {
 
 export const PAST_CHANGES: PolicyChange[] = [
   { who: 'Emma D.', when: '2 Dec', what: 'Close a conversation: Act alone within limits → Act, then report' },
-  { who: 'Tom M.', when: '28 Nov', what: 'Refund within limits: up to 500 € → up to 250 €' },
+  { who: 'Tom M.', when: '28 Nov', what: 'Refund within limits: up to €500 → up to €250' },
 ]
 
 export const TONE_PREVIEW: Record<Tone, string> = {
@@ -104,7 +104,7 @@ function belowThreshold(threshold: number) {
   return RECENT.filter((c) => c.confidence < threshold && (c.outcome === 'resolved_by_agent' || c.handoff?.reason === 'low_confidence')).length
 }
 
-/** A rough model for the other actions: the lower the confidence bar, the fewer hand-overs. */
+/** A rough model for the other actions: the lower the confidence bar, the fewer handovers. */
 const lowShare = (threshold: number) => Math.min(0.9, Math.max(0.03, (threshold - 30) / 110))
 
 /** How many of last month's cases would have waited for a person under this setting. */

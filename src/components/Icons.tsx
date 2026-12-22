@@ -1,4 +1,4 @@
-// Stroke icons drawn inline so they take the text color of their parent.
+// Stroke icons drawn inline so they take the text colour of their parent.
 const base = {
   width: 16,
   height: 16,

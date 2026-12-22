@@ -87,7 +87,7 @@ const HANDOFF_TOPICS: Record<HandoffReason, string[]> = {
   invoice_dispute: ['Duplicate charge in November', 'Charged after cancelling', 'Wrong number of seats billed'],
 }
 
-/** Shares of hand-off reasons, from the story. */
+/** Shares of handover reasons, from the story. */
 const REASON_SHARES: [HandoffReason, number][] = [
   ['refund_over_limit', 0.31],
   ['low_confidence', 0.24],
@@ -178,7 +178,7 @@ function dayStarts(segment: Segment): number[] {
 }
 
 function confidenceFor(outcome: Outcome, reason?: HandoffReason) {
-  // Above the 60% hand-off threshold when the agent answered alone.
+  // Above the 60% handover threshold when the agent answered alone.
   if (outcome === 'resolved_by_agent') return int(71, 98)
   if (outcome === 'abandoned') return int(40, 90)
   if (reason === 'low_confidence') return int(18, 58)
@@ -257,7 +257,7 @@ const FEATURED: Featured[] = [
     id: 'C-48213', customer: STORY_CUSTOMERS.ardent, topic: 'Refund of an annual plan after 40 days',
     reason: 'refund_over_limit', status: 'waiting', confidence: 41, minutesAgo: 38,
     why: 'The customer asks for a full refund 40 days into an annual plan. Policy lets the agent refund on its own up to 30 days.',
-    draft: 'Hello Emma, I understand the plan no longer fits your team. As you are past the 30-day window, I can offer a prorated refund of 412.50 € for the remaining months, or a switch to the monthly plan with no fee. Which would you prefer?',
+    draft: 'Hello Emma, I understand the plan no longer fits your team. As you are past the 30-day window, I can offer a prorated refund of €412.50 for the remaining months, or a switch to the monthly plan with no fee. Which would you prefer?',
     steps: ['Identified the request as a refund on an annual plan', 'Checked the subscription: paid 26 October, 6 seats', 'Read the refund policy: automatic refunds stop at 30 days', 'Calculated a prorated amount and drafted an offer', 'Stopped and handed over: amount above its limit'],
     messages: [
       ['customer', 0, 'Hi, we stopped using Comptoir after the first month. Can we get our annual payment back?'],
@@ -279,8 +279,8 @@ const FEATURED: Featured[] = [
   {
     id: 'C-48199', customer: STORY_CUSTOMERS.verdier, topic: 'Duplicate charge in November',
     reason: 'invoice_dispute', status: 'waiting', confidence: 57, minutesAgo: 19,
-    why: 'Two payments of 1,180 € appear on 1 November. The agent found one possible duplicate but cannot issue a refund on disputed payments.',
-    draft: 'Hello Hannah, you are right: we charged your card twice on 1 November. I have asked our billing team to refund the second payment of 1,180 €. You will receive a confirmation by email.',
+    why: 'Two payments of €1,180 appear on 1 November. The agent found one possible duplicate but cannot issue a refund on disputed payments.',
+    draft: 'Hello Hannah, you are right: we charged your card twice on 1 November. I have asked our billing team to refund the second payment of €1,180. You will receive a confirmation by email.',
     steps: ['Listed the November payments: two identical charges', 'Matched them to one invoice only', 'Drafted a refund confirmation', 'Handed over: disputed payments need a person'],
     messages: [
       ['customer', 0, 'We were charged twice this month. Please fix this quickly, our accountant is asking.'],

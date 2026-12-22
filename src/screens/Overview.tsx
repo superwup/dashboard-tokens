@@ -86,7 +86,7 @@ export function Overview({ demo }: OverviewProps) {
             </a>
           }
         >
-          Once the agent answers its first customer, resolution rates and hand-offs will show up here. Connect a support inbox to start.
+          Once the agent answers its first customer, resolution rates and handovers will show up here. Connect a support inbox to start.
         </EmptyState>
       )}
 
