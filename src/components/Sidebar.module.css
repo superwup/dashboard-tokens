@@ -498,7 +498,12 @@
   translate: none;
 }
 
-/* Narrow screens: the menu becomes a bar at the top. */
+/* Only on narrow screens: opens and closes the menu. */
+.menuButton {
+  display: none;
+}
+
+/* Narrow screens: a compact bar at the top; the menu opens under it. */
 @media (max-width: 800px) {
   .sidebar,
   .sidebar[data-collapsed] {
@@ -508,32 +513,54 @@
     position: static;
     overflow: visible;
     margin: var(--space-2);
-    padding: var(--space-4);
-    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-3);
   }
 
-  .toggle {
-    display: none;
-  }
-
-  .sections {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
-
+  .toggle,
+  .windowControls,
   .section {
     display: none;
   }
 
-  .links,
-  .footer {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .top {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  .menuButton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-touch);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: var(--color-hover);
+    color: var(--color-text);
+    font-size: var(--font-size-s);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  .sidebar:not([data-open]) :is(.sections, .footer) {
+    display: none;
+  }
+
+  .link {
+    min-height: var(--size-touch);
   }
 
   .footer {
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    padding-bottom: var(--space-2);
+  }
+
+  .status,
+  .uiEntry {
+    flex: 1 0 100%;
   }
 
   .themeSeg {
@@ -541,7 +568,8 @@
   }
 
   .segOpt {
-    width: 40px;
+    width: var(--size-touch);
+    min-height: 40px;
     flex: none;
   }
 }
