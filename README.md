@@ -74,3 +74,7 @@ src/screens/     the five screens
 src/components/  shared parts: side menu, charts, states, date range picker
 src/interface/   the Interface settings panel and its presets
 ```
+
+## License
+
+The code is under the [MIT License](LICENSE). The Figma designs and the images in `docs/screenshots/` and `public/social-preview.png` are not covered by it: © 2026 Pol Goasdoué, all rights reserved.
