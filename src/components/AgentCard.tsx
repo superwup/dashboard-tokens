@@ -1,4 +1,4 @@
-import { MIN_REVIEWS_TO_RATE, TRIAL_DAYS, priceInclVat, type MarketAgent } from '../data/marketplace.ts'
+import { MIN_REVIEWS_TO_RATE, TRIAL_DAYS, priceInclVat, type AgentAction, type MarketAgent } from '../data/marketplace.ts'
 import { CheckIcon, LockIcon } from './Icons.tsx'
 import styles from './AgentCard.module.css'
 
@@ -33,9 +33,9 @@ function Rating({ rating, reviews }: { rating: number; reviews: number }) {
 }
 
 /** What happens next for this agent, and the one action that fits it. */
-function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string, action: string) => void }) {
+function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string, action: AgentAction) => void }) {
   const s = agent.status
-  const act = (action: string) => () => onAction(agent.id, action)
+  const act = (action: AgentAction) => () => onAction(agent.id, action)
   switch (s.kind) {
     case 'available':
       if (agent.price === null)
@@ -93,7 +93,7 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
       )
     case 'failed':
       return (
-        <footer className={`${styles.footer} ${styles.failed}`} role="status">
+        <footer className={`${styles.footer} ${styles.failed}`}>
           <p className={styles.note}>
             <strong>Not billed.</strong> The agent could not connect to your account on {s.since}. Nothing is charged until it works, and you
             can remove it without touching your other agents.
@@ -115,7 +115,7 @@ function Footer({ agent, onAction }: { agent: MarketAgent; onAction: (id: string
  * An add-on agent in the marketplace. The scope comes before the price: what
  * the agent does on its own, and what always waits for a person.
  */
-export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (id: string, action: string) => void }) {
+export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (id: string, action: AgentAction) => void }) {
   const titleId = `agent-${agent.id}`
   return (
     <article aria-labelledby={titleId} className={styles.card} data-status={agent.status.kind}>
@@ -134,10 +134,8 @@ export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (
       <p className={styles.summary}>{agent.summary}</p>
 
       <div className={styles.scope}>
-        <section aria-labelledby={`${titleId}-alone`}>
-          <h3 id={`${titleId}-alone`} className={styles.scopeTitle}>
-            Does on its own
-          </h3>
+        <div>
+          <h3 className={styles.scopeTitle}>Does on its own</h3>
           <ul className={styles.list}>
             {agent.alone.map((item) => (
               <li key={item}>
@@ -148,11 +146,9 @@ export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (
               </li>
             ))}
           </ul>
-        </section>
-        <section aria-labelledby={`${titleId}-waits`}>
-          <h3 id={`${titleId}-waits`} className={styles.scopeTitle}>
-            Always waits for a person
-          </h3>
+        </div>
+        <div>
+          <h3 className={styles.scopeTitle}>Always waits for a person</h3>
           <ul className={styles.list}>
             {agent.waits.map((item) => (
               <li key={item}>
@@ -163,7 +159,7 @@ export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       </div>
 
       <p className={styles.price}>

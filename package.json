@@ -22,7 +22,7 @@
   "author": "Pol Goasdoué (https://www.linkedin.com/in/polgoasdoue/)",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "tokens": "node tokens/build.mjs",
@@ -31,6 +31,7 @@
     "prebuild": "npm run tokens",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -45,6 +46,7 @@
     "oxlint": "^1.96.0",
     "style-dictionary": "^5.8.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

@@ -8,7 +8,7 @@ import type { Conversation } from './types.ts'
  */
 export type DemoState = 'live' | 'loading' | 'empty' | 'error'
 
-export class ApiError extends Error {}
+class ApiError extends Error {}
 
 const wait = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {

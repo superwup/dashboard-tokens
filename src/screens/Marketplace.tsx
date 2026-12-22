@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { fetchScreen, type DemoState } from '../data/api.ts'
-import { MARKET_AGENTS, MIN_REVIEWS_TO_RATE, NEEDS, isOwned, type MarketAgent, type NeedId } from '../data/marketplace.ts'
+import { MARKET_AGENTS, MIN_REVIEWS_TO_RATE, NEEDS, isOwned, type AgentAction, type MarketAgent, type NeedId } from '../data/marketplace.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import { AgentCard } from '../components/AgentCard.tsx'
 import { CatalogueCard } from '../components/CatalogueCard.tsx'
@@ -24,7 +24,7 @@ const PRICE_TABS: { id: PriceFilter; label: string }[] = [
   { id: 'paid', label: 'Paid' },
 ]
 
-const CONFIRM: Record<string, (a: MarketAgent) => string> = {
+const CONFIRM: Record<AgentAction, (a: MarketAgent) => string> = {
   trial: (a) => `${a.name}: trial requested. It starts once the agent is ready.`,
   add: (a) => `${a.name} added. It starts once an admin confirms.`,
   cancel: (a) =>
@@ -96,9 +96,9 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
   const chosen = agents.filter((a) => selection.includes(a.id))
   const paidChosen = chosen.filter((a) => a.price !== null)
   const monthly = paidChosen.reduce((sum, a) => sum + (a.price ?? 0), 0)
-  const onAction = (id: string, action: string) => {
+  const onAction = (id: string, action: AgentAction) => {
     const agent = agents.find((a) => a.id === id)
-    if (agent) setMessage(CONFIRM[action]?.(agent) ?? '')
+    if (agent) setMessage(CONFIRM[action](agent))
   }
   const clear = () => {
     setQuery('')

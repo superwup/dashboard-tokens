@@ -15,6 +15,14 @@ import styles from './App.module.css'
 
 const WAITING_IDS = CONVERSATIONS.filter((c) => c.handoff?.status === 'waiting').map((c) => c.id)
 
+const TITLES: Record<Route, string> = {
+  overview: 'Overview',
+  conversations: 'Conversations',
+  knowledge: 'Knowledge base',
+  settings: 'Agent settings',
+  marketplace: 'Marketplace',
+}
+
 /** Routes live in the hash, so the site works on GitHub Pages: #/ and #/conversations/C-48213. */
 function parseHash(): { route: Route; id?: string } {
   const [, page, id] = window.location.hash.split('/')
@@ -39,6 +47,10 @@ export function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  useEffect(() => {
+    document.title = `${TITLES[location.route]} · Comptoir`
+  }, [location.route])
 
   const select = (id?: string) => {
     window.location.hash = id ? `#/conversations/${id}` : '#/conversations'

@@ -38,6 +38,10 @@
   box-shadow: var(--shadow-seg);
 }
 
+.trigger[aria-expanded='true'] .key {
+  color: var(--color-text);
+}
+
 .trigger svg {
   flex: 0 0 auto;
   color: var(--color-accent);
@@ -244,7 +248,7 @@
 
 .day[data-edge] > span {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-surface);
   font-weight: var(--font-weight-bold);
 }
 
@@ -289,7 +293,7 @@
 .apply {
   padding: 0 var(--space-4);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .apply:disabled {

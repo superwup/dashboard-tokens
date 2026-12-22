@@ -49,7 +49,7 @@ The flows are designed in Figma. This repository codes the catalogue and the sta
 ## Design system
 
 - **One source of truth.** Colours, type, spacing, radii and shadows live in [`tokens/`](tokens/). Style Dictionary builds them into CSS variables: each theme maps the same semantic roles to its own palette.
-- **Three themes.** Light, high contrast and dark. Text contrast meets WCAG AA (4.5:1), checked with axe-core on the five screens in each theme. The palette follows macOS system colours, darkened where text needed it.
+- **Three themes.** Light, high contrast and dark. Text contrast meets WCAG AA (4.5:1), checked with axe-core on the five screens in each theme and tested on the tokens themselves. The palette follows macOS system colours, darkened where text needed it.
 - **Tokens you can change live.** *Interface settings*, in the side menu, edits density, colour, shape and text size. Each control names the token it writes, checks contrast as you pick, and exports the result as JSON.
 - **A desktop console that works on a phone.** Below 800 px the menu becomes a compact bar, the screens stack in one column, and nothing scrolls sideways from 320 px up.
 
@@ -62,9 +62,10 @@ npm install
 npm run dev      # builds the tokens, then starts Vite
 npm run build    # builds the tokens, type-checks and builds the site
 npm run lint
+npm test         # figures, autonomy rules and token contrast
 ```
 
-React 19, TypeScript, Vite, CSS Modules and Style Dictionary 5. Every push to `main` is linted, built and deployed to GitHub Pages.
+React 19, TypeScript, Vite, CSS Modules and Style Dictionary 5. Pull requests are linted, tested and built; every push to `main` is then deployed to GitHub Pages.
 
 ```
 tokens/          raw palettes, semantic roles per theme, base sizes

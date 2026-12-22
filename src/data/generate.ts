@@ -40,7 +40,7 @@ function shuffle<T>(list: T[]): T[] {
 /* Customers ------------------------------------------------------------ */
 
 /** The customers named in the story; they are the ones on screen. */
-export const STORY_CUSTOMERS = {
+const STORY_CUSTOMERS = {
   ardent: { name: 'Ember Bakery', plan: 'Team', seats: 6 },
   kale: { name: 'Fernhill Studio', plan: 'Starter', seats: 1 },
   verdier: { name: 'Verdant Living', plan: 'Business', seats: 24 },
