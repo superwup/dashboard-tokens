@@ -1,49 +1,65 @@
-# Comptoir · supervising an AI support agent
+# Comptoir · Supervising an AI support agent
 
-A B2B dashboard prototype: the console a support team uses to watch an AI agent answer customers of **Comptoir**, a fictional invoicing software. It shows what the agent did, what it handed to a person, and where a person decides.
+When an AI agent answers customers, someone still has to answer for the agent. Comptoir is a prototype of the console that person works in: it shows what the agent did, what it handed over, and where a person decides.
 
-**Live:** https://superwup.github.io/dashboard-tokens/
+**[Open the live prototype](https://superwup.github.io/dashboard-tokens/)** · Designed by [Pol Goasdoué](https://www.linkedin.com/in/polgoasdoue/), coded with Claude
 
-All data is fictional and generated in the browser. There is no backend.
+[![The Overview screen: 4,218 conversations in 30 days, 71.4% resolved by the agent, and the reasons it handed over](docs/screenshots/overview-light.png)](https://superwup.github.io/dashboard-tokens/)
+
+This is a personal project. Comptoir is a fictional invoicing software; its customers and figures are invented and generated in the browser. There is no backend.
+
+## Start here
+
+1. **[Decide on a refund](https://superwup.github.io/dashboard-tokens/#/conversations/C-48213).** The agent stopped at its policy limit and drafted a reply. Approve it, edit it, take over, or send it back with an instruction.
+2. **[Change what the agent may do](https://superwup.github.io/dashboard-tokens/#/settings).** Pick an action, move its level, and read the effect on last month's cases before applying it.
+3. **[Break it](https://superwup.github.io/dashboard-tokens/?state=error#/).** Every screen has a loading and an error state, and an empty one wherever it lists data. The *Demo: interface state* switch in the side menu shows them.
+
+## Design decisions
+
+**The person decides, the agent proposes.** Overview and Conversations lead with the cases waiting for a decision. The agent never writes a help article, and nothing a customer writes can raise its level. A customer who asks for a person gets one.
+
+**Autonomy is set per action, not globally.** There are five levels, from *Answer only* to *Act alone within limits*. The highest level allowed depends on whether the action can be undone and on who pays for a mistake. The rules are in [`src/data/autonomy.ts`](src/data/autonomy.ts).
+
+**Every change shows its effect first.** The confidence threshold and the autonomy levels both say how many past conversations would have gone differently. Nothing changes until it is applied.
+
+| Conversations | Agent settings, dark theme |
+| --- | --- |
+| ![A refund request waiting for a decision, with the agent's confidence, its unsent reply and four possible actions](docs/screenshots/conversations-light.png) | ![Actions with their level of autonomy, and the limits of the selected one](docs/screenshots/agent-settings-dark.png) |
 
 ## Screens
 
 | Screen | What a person does there |
 | --- | --- |
-| **Overview** | Sees how many conversations the agent closed, how many it handed over and why, over 7 / 30 / 90 days or a custom range. |
-| **Conversations** | Works through the hand-overs first: reads what the agent did, then approves, edits, takes over or sends the reply back with an instruction. Moves the confidence threshold and sees how many conversations would switch side before applying it. |
-| **Knowledge base** | Sees which articles the agent uses, which ones it searched for and could not find, and decides who writes the missing ones. |
-| **Agent settings** | Sets, action by action, how much the agent may do on its own. Nothing changes until the change is applied, and the latest change can be undone. |
-| **Marketplace** | Browses add-on agents by need, searches, filters free or paid, and sorts (ratings count only from 10 reviews). Each agent states what it does on its own and what always waits for a person. Selected agents gather in a selection bar; owned agents show their state: trial, waiting for approval, failed activation (not billed) or installed. |
+| [**Overview**](https://superwup.github.io/dashboard-tokens/#/) | Sees how many conversations the agent closed, how many it handed over and why, over 7, 30 or 90 days or a custom range. |
+| [**Conversations**](https://superwup.github.io/dashboard-tokens/#/conversations) | Works through the handovers, reads what the agent did, and moves the confidence threshold. |
+| [**Knowledge base**](https://superwup.github.io/dashboard-tokens/#/knowledge) | Sees which articles the agent uses, which ones it could not find, and decides who writes them. |
+| [**Agent settings**](https://superwup.github.io/dashboard-tokens/#/settings) | Sets how much the agent may do on its own, action by action. The latest change can be undone. |
+| [**Marketplace**](https://superwup.github.io/dashboard-tokens/#/marketplace) | Compares add-on agents. Each one states what it does on its own and what always waits for a person. |
 
-## Design decisions
+## Design system
 
-- **The person decides, the agent proposes.** Overview and Conversations lead with the conversations waiting for a decision. The agent never writes a help article, and nothing a customer writes can raise its level. A customer who asks for a person always gets one.
-- **Autonomy is set per action, not globally.** Five levels, from *Answer only* to *Act alone within limits*. The highest level is capped by whether the action can be undone and by who pays for a mistake (see [`src/data/autonomy.ts`](src/data/autonomy.ts)).
-- **Every change shows its effect first.** The threshold slider and the autonomy levels both say how many past conversations would have gone differently before anything is applied.
-- **Design tokens are the single source of truth.** Colours, type, spacing, radii and shadows live in [`tokens/`](tokens/) and are built into CSS variables by Style Dictionary. Components only use semantic tokens.
-- **Three themes, all at WCAG AA.** Light, high contrast and dark. The palette follows macOS system colours, with four colours darkened so text reaches 4.5:1 (see [`tokens/primitives/color.json`](tokens/primitives/color.json)).
-- **Tokens you can change live.** *Interface settings* (bottom of the side menu) edits density, colours, radius, elevation, text sizes and the side menu. Each control names the token it writes, checks colour contrast as you pick, and exports the result as JSON (see [`src/interface/presets.ts`](src/interface/presets.ts)).
-- **Real interface states.** Every screen handles loading and error, the data screens also handle empty, and Conversations handles a search with no results. Use the *Demo: interface state* switch in the side menu, or open a state directly: [loading](https://superwup.github.io/dashboard-tokens/?state=loading#/), [empty](https://superwup.github.io/dashboard-tokens/?state=empty#/), [error](https://superwup.github.io/dashboard-tokens/?state=error#/).
-- **A desktop tool first, still usable on a phone.** The layout is built like a macOS window: floating side menu and translucent toolbars. Below 800 px the menu moves to the top and the screens stack in one column.
+- **One source of truth.** Colours, type, spacing, radii and shadows live in [`tokens/`](tokens/). Style Dictionary builds them into CSS variables: each theme maps the same semantic roles to its own palette.
+- **Three themes.** Light, high contrast and dark. Text contrast meets WCAG AA (4.5:1), checked with axe-core on the five screens in each theme. The palette follows macOS system colours, darkened where text needed it.
+- **Tokens you can change live.** *Interface settings*, in the side menu, edits density, colour, shape and text size. Each control names the token it writes, checks contrast as you pick, and exports the result as JSON.
+- **Desktop first, usable on a phone.** Below 800 px the menu moves to the top and the screens stack in one column.
 
-## Stack
+## Run it locally
 
-React 19, TypeScript and Vite, CSS Modules, Style Dictionary 5. Deployed to GitHub Pages by GitHub Actions.
+Requires Node 22.12 or later.
 
 ```sh
 npm install
 npm run dev      # builds the tokens, then starts Vite
-npm run build    # type-checks, builds tokens and the site
+npm run build    # builds the tokens, type-checks and builds the site
 npm run lint
 ```
 
-## Project layout
+React 19, TypeScript, Vite, CSS Modules and Style Dictionary 5. Every push to `main` is linted, built and deployed to GitHub Pages.
 
 ```
-tokens/          primitives (raw palettes) → semantic roles per theme, plus base sizes
+tokens/          raw palettes, semantic roles per theme, base sizes
 src/data/        fictional data, metrics and a fake API with realistic delays
 src/screens/     the five screens
 src/components/  shared parts: side menu, charts, states, date range picker
-src/interface/   the Interface settings panel and its token presets
+src/interface/   the Interface settings panel and its presets
 ```

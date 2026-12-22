@@ -15,7 +15,7 @@ export function detailsFor(c: Conversation): Details {
     messages.push({ from: 'agent', at: at(0), text: 'Here are the steps, from the matching help article. Tell me if anything is unclear.' })
     if (c.rating) messages.push({ from: 'event', at: at(5), text: `Customer rated the answer ${c.rating} out of 5.` })
     return {
-      steps: ['Matched the question to a help article', 'Answered with the steps from the article', 'Conversation closed without a hand-off'],
+      steps: ['Matched the question to a help article', 'Answered with the steps from the article', 'Conversation closed without a handover'],
       messages,
     }
   }

@@ -43,7 +43,7 @@ const matches = (a: MarketAgent, q: string) =>
 function sortAgents(list: MarketAgent[], sort: Sort) {
   const s = [...list]
   if (sort === 'price') return s.sort((a, b) => (a.price ?? 0) - (b.price ?? 0) || a.name.localeCompare(b.name))
-  // Decision OD-06: an agent is ranked by its rating only from 10 reviews; the others come after, marked New.
+  // An agent is ranked by its rating only from 10 reviews; the others come after, marked New.
   const rated = (a: MarketAgent) => (a.reviews >= MIN_REVIEWS_TO_RATE ? 1 : 0)
   if (sort === 'rating') return s.sort((a, b) => rated(b) - rated(a) || b.rating - a.rating)
   return s.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || rated(b) - rated(a) || b.reviews - a.reviews)
@@ -239,7 +239,7 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
                 : '€0 · free agents only'}
             </span>
           </div>
-          <button type="button" className={styles.review} onClick={() => setMessage('Checkout is designed in the Figma file (sections 04 to 08); this prototype stops here.')}>
+          <button type="button" className={styles.review} onClick={() => setMessage('This prototype stops before checkout. Nothing has been added or charged.')}>
             Review selection
           </button>
         </div>

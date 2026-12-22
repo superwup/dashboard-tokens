@@ -10,7 +10,7 @@ interface SidebarProps {
   route: Route
   /** Conversations waiting for the supervisor's decision. */
   decisionCount?: number
-  /** The box at the bottom of the menu: agent status, or the hand-off rule. */
+  /** The box at the bottom of the menu: agent status, or the handover rule. */
   footnote: { label: string; value: string; live?: boolean }
   demo: DemoState
   onDemoChange: (state: DemoState) => void

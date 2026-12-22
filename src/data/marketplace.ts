@@ -4,7 +4,7 @@
  * Catalogue prices exclude VAT (20%). All names, people and figures are fictional.
  */
 
-/** Below this many reviews, an agent is not ranked by its rating (decision OD-06). */
+/** Below this many reviews, an agent is not ranked by its rating. */
 export const MIN_REVIEWS_TO_RATE = 10
 
 export const TRIAL_DAYS = 14
@@ -19,13 +19,13 @@ export const NEEDS: { id: NeedId; title: string; desc: string }[] = [
 ]
 
 export type AgentStatus =
-  /** Can be added: the trial starts once the agent is ready, not at checkout (OD-07). */
+  /** Can be added: the trial starts once the agent is ready, not at checkout. */
   | { kind: 'available' }
-  /** In trial: it turns paid on its own, with a reminder first (OD-03); cancelling keeps it active to the end (OD-04). */
+  /** In trial: it turns paid on its own, with a reminder first; cancelling keeps it active to the end. */
   | { kind: 'trial'; endsOn: string; reminderOn: string; firstCharge: string }
-  /** The person who asked cannot buy: someone with billing rights approves this exact offer (OD-05). */
+  /** The person who asked cannot buy: someone with billing rights approves this exact offer. */
   | { kind: 'approval'; approver: string; requestedBy: string; validUntil: string }
-  /** Activation failed: nothing is billed until the agent works (OD-08), and it can be removed alone (OD-11). */
+  /** Activation failed: nothing is billed until the agent works, and it can be removed alone. */
   | { kind: 'failed'; since: string }
   /** Installed and running (free agents have no trial). */
   | { kind: 'installed'; since: string }
@@ -54,6 +54,7 @@ export interface MarketAgent {
   status: AgentStatus
 }
 
+/** Dates follow the demo's today, 3 December 2026: trials and approvals last 14 days, with a reminder 3 days before a trial ends. */
 export const MARKET_AGENTS: MarketAgent[] = [
   {
     id: 'dispute-triage', name: 'Dispute triage', mono: 'DT', publisher: 'Comptoir', category: 'Support', need: 'support',
@@ -69,7 +70,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'A person confirms every partial payment',
     alone: ['Matches a payment to one invoice when amount and reference agree', 'Flags partial and duplicate payments'],
     waits: ['Splitting one payment across several invoices', 'Writing off a difference, however small'],
-    status: { kind: 'trial', endsOn: '31 Dec', reminderOn: '29 Dec', firstCharge: '1 Jan 2027' },
+    status: { kind: 'trial', endsOn: '14 Dec', reminderOn: '11 Dec', firstCharge: '15 Dec' },
   },
   {
     id: 'overdue-reminders', name: 'Overdue invoice reminders', mono: 'OR', publisher: 'Comptoir', category: 'Billing', need: 'paid',
@@ -85,7 +86,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'A person approves every plan before it is sent',
     alone: ['Drafts a plan from the amount due and the customer’s history', 'Tracks each instalment once a plan is agreed'],
     waits: ['Sending a plan to the customer', 'Waiving interest or fees'],
-    status: { kind: 'failed', since: '18 Dec' },
+    status: { kind: 'failed', since: '1 Dec' },
   },
   {
     id: 'duplicate-detection', name: 'Duplicate detection', mono: 'DD', publisher: 'Comptoir', category: 'Billing', need: 'paid',
@@ -101,7 +102,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'Never changes a VAT rate on its own',
     alone: ['Checks the number and stores the register’s answer', 'Re-checks numbers once a quarter'],
     waits: ['Changing the VAT rate on an invoice', 'Blocking a customer whose number is invalid'],
-    status: { kind: 'approval', approver: 'Sarah Collins', requestedBy: 'Tom', validUntil: '4 Jan' },
+    status: { kind: 'approval', approver: 'Sarah Collins', requestedBy: 'Tom', validUntil: '16 Dec' },
   },
   {
     id: 'translation', name: 'Translation', mono: 'TR', publisher: 'Comptoir', category: 'Support', need: 'support',

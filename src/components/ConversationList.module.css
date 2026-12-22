@@ -140,7 +140,7 @@
   background: var(--color-handoff);
 }
 
-/* The hand-off threshold, on every bar. */
+/* The handover threshold, on every bar. */
 .mark {
   position: absolute;
   top: -3px;

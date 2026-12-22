@@ -48,7 +48,7 @@ export function ConversationList({ rows, selectedId, decisions, applied, preview
                     {decision && <CheckIcon />}
                     {decision ? DECISION_LABEL[decision.kind] : STATUS_LABEL[status]}
                   </span>
-                  <span className={styles.reason}>{c.handoff ? HANDOFF_REASON_SHORT[c.handoff.reason] : 'No hand-off'}</span>
+                  <span className={styles.reason}>{c.handoff ? HANDOFF_REASON_SHORT[c.handoff.reason] : 'No handover'}</span>
                 </td>
                 <td>
                   <span className={styles.confidence}>
