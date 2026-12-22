@@ -137,12 +137,12 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
         aria-expanded={field === 'from'}
         aria-haspopup="dialog"
         onClick={() => open('from')}
-        aria-label={`From ${formatDay(value.from)}. Choose a start date`}
         className={styles.trigger}
       >
         <CalendarIcon />
-        <span className={styles.key}>From</span>
+        <span className={styles.key}>From</span>{' '}
         <span className={styles.value}>{formatDay(value.from)}</span>
+        <span className="visually-hidden">. Choose a start date</span>
       </button>
       <span aria-hidden="true" className={styles.arrow}>
         →
@@ -152,12 +152,12 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
         aria-expanded={field === 'to'}
         aria-haspopup="dialog"
         onClick={() => open('to')}
-        aria-label={`To ${formatDay(value.to)}. Choose an end date`}
         className={styles.trigger}
       >
         <CalendarIcon />
-        <span className={styles.key}>To</span>
+        <span className={styles.key}>To</span>{' '}
         <span className={styles.value}>{formatDay(value.to)}</span>
+        <span className="visually-hidden">. Choose an end date</span>
       </button>
 
       {field && (

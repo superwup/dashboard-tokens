@@ -108,7 +108,12 @@ export function CatalogueCard({ agent, selected, onToggle }: Props) {
             type="button"
             className={styles.owned}
             data-status={agent.status.kind}
-            onClick={() => document.getElementById(`agent-${agent.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+            onClick={() => {
+              const title = document.getElementById(`agent-${agent.id}`)
+              title?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              // Focus follows, so keyboard and screen reader users land on the same card.
+              title?.focus({ preventScroll: true })
+            }}
           >
             {OWNED_LABEL[agent.status.kind as keyof typeof OWNED_LABEL]}
             <span className="visually-hidden">, see it in Your agents</span>

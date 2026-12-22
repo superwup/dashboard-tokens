@@ -58,6 +58,9 @@ function Seg<T extends string | number>({ label, options, value, onChange }: Seg
   )
 }
 
+/** A level's spoken name always contains the short label on its button, so voice control can find it. */
+const levelName = (l: (typeof LEVELS)[number]) => (l.name.toLowerCase().includes(l.short.toLowerCase()) ? l.name : `${l.short}: ${l.name}`)
+
 /** Lists what differs between two policies, one line per change, for the log. */
 function describe(from: AgentPolicy, to: AgentPolicy): string[] {
   const lines: string[] = []
@@ -205,9 +208,10 @@ function AgentSettingsView() {
                 {ACTIONS.map((a) => (
                   <tr key={a.id} aria-selected={a.id === selected} className={styles.row}>
                     <td>
-                      <button type="button" onClick={() => setSelected(a.id)} aria-label={`Show details for ${a.name}`} className={styles.actionName}>
+                      <button type="button" onClick={() => setSelected(a.id)} className={styles.actionName}>
                         <span className={styles.strong}>{a.name}</span>
                         <span className={styles.muted}>{a.desc}</span>
+                        <span className="visually-hidden">Show details</span>
                       </button>
                       {changedAction(a.id) && <span className={styles.notApplied}>Not applied</span>}
                     </td>
@@ -230,7 +234,7 @@ function AgentSettingsView() {
                           value: i as Level,
                           label: lv.short,
                           locked: i > a.cap,
-                          aria: `${lv.name}${i > a.cap ? ', not allowed for this action' : ''}`,
+                          aria: `${levelName(lv)}${i > a.cap ? ', not allowed for this action' : ''}`,
                         }))}
                       />
                     </td>

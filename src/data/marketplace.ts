@@ -54,6 +54,7 @@ export interface MarketAgent {
   status: AgentStatus
 }
 
+/** Dates follow the demo's today, 3 December 2026: trials and approvals last 14 days, with a reminder 3 days before a trial ends. */
 export const MARKET_AGENTS: MarketAgent[] = [
   {
     id: 'dispute-triage', name: 'Dispute triage', mono: 'DT', publisher: 'Comptoir', category: 'Support', need: 'support',
@@ -69,7 +70,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'A person confirms every partial payment',
     alone: ['Matches a payment to one invoice when amount and reference agree', 'Flags partial and duplicate payments'],
     waits: ['Splitting one payment across several invoices', 'Writing off a difference, however small'],
-    status: { kind: 'trial', endsOn: '31 Dec', reminderOn: '29 Dec', firstCharge: '1 Jan 2027' },
+    status: { kind: 'trial', endsOn: '14 Dec', reminderOn: '11 Dec', firstCharge: '15 Dec' },
   },
   {
     id: 'overdue-reminders', name: 'Overdue invoice reminders', mono: 'OR', publisher: 'Comptoir', category: 'Billing', need: 'paid',
@@ -85,7 +86,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'A person approves every plan before it is sent',
     alone: ['Drafts a plan from the amount due and the customer’s history', 'Tracks each instalment once a plan is agreed'],
     waits: ['Sending a plan to the customer', 'Waiving interest or fees'],
-    status: { kind: 'failed', since: '18 Dec' },
+    status: { kind: 'failed', since: '1 Dec' },
   },
   {
     id: 'duplicate-detection', name: 'Duplicate detection', mono: 'DD', publisher: 'Comptoir', category: 'Billing', need: 'paid',
@@ -101,7 +102,7 @@ export const MARKET_AGENTS: MarketAgent[] = [
     safeguard: 'Never changes a VAT rate on its own',
     alone: ['Checks the number and stores the register’s answer', 'Re-checks numbers once a quarter'],
     waits: ['Changing the VAT rate on an invoice', 'Blocking a customer whose number is invalid'],
-    status: { kind: 'approval', approver: 'Sarah Collins', requestedBy: 'Tom', validUntil: '4 Jan' },
+    status: { kind: 'approval', approver: 'Sarah Collins', requestedBy: 'Tom', validUntil: '16 Dec' },
   },
   {
     id: 'translation', name: 'Translation', mono: 'TR', publisher: 'Comptoir', category: 'Support', need: 'support',

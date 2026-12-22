@@ -121,7 +121,7 @@ export function AgentCard({ agent, onAction }: { agent: MarketAgent; onAction: (
     <article aria-labelledby={titleId} className={styles.card} data-status={agent.status.kind}>
       <header className={styles.header}>
         <div className={styles.titles}>
-          <h2 id={titleId} className={styles.title}>
+          <h2 id={titleId} tabIndex={-1} className={styles.title}>
             {agent.name}
           </h2>
           <Rating rating={agent.rating} reviews={agent.reviews} />

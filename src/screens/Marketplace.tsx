@@ -239,7 +239,7 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
                 : '€0 · free agents only'}
             </span>
           </div>
-          <button type="button" className={styles.review} onClick={() => setMessage('Checkout is designed in the Figma file (sections 04 to 08); this prototype stops here.')}>
+          <button type="button" className={styles.review} onClick={() => setMessage('This prototype stops before checkout. Nothing has been added or charged.')}>
             Review selection
           </button>
         </div>
