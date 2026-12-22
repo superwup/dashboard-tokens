@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
 import { NEXT_THEME, THEMES, THEME_LABEL, type Theme } from '../hooks/useTheme.ts'
 import { BookIcon, ChatIcon, ContrastIcon, MoonIcon, OverviewIcon, PaletteIcon, SidebarIcon, SlidersIcon, StoreIcon, SunIcon } from './Icons.tsx'
@@ -40,7 +40,7 @@ const DEMO_LABEL: Record<DemoState, string> = {
 
 const KEY = 'comptoir-sidebar'
 
-// On narrow screens the menu is a top bar, so it never collapses.
+// On narrow screens the menu is a compact bar that opens on demand, so it never collapses to icons.
 const narrowQuery = window.matchMedia('(max-width: 800px)')
 const subscribe = (onChange: () => void) => {
   narrowQuery.addEventListener('change', onChange)
@@ -91,11 +91,24 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
   const narrow = useSyncExternalStore(subscribe, () => narrowQuery.matches)
   const isCollapsed = collapsed && !narrow
 
+  const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const closeMenu = () => {
+    if (!narrow || !open) return
+    setOpen(false)
+    // The links are about to disappear: focus goes back to the button that opened them.
+    menuButton.current?.focus()
+  }
+
   return (
     <nav
       aria-label="Main"
       className={styles.sidebar}
       data-collapsed={isCollapsed || undefined}
+      data-open={open || undefined}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') closeMenu()
+      }}
       data-tone={tone}
       data-active={active}
       // A dark menu simply takes the dark theme's tokens.
@@ -123,9 +136,18 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
             {isCollapsed ? 'Expand menu' : 'Collapse menu'}
           </span>
         </button>
+        <button ref={menuButton} type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={styles.menuButton}>
+          {open ? 'Close' : 'Menu'}
+          {!open && decisionCount ? (
+            <span className={styles.count}>
+              {decisionCount}
+              <span className="visually-hidden"> need your decision</span>
+            </span>
+          ) : null}
+        </button>
       </div>
 
-      <div className={styles.sections}>
+      <div className={styles.sections} onClick={(e) => (e.target as HTMLElement).closest('a') && closeMenu()}>
         <span className={styles.section}>Supervise</span>
         <ul className={styles.links}>
           <NavLink href="#/" current={route === 'overview'} icon={<OverviewIcon />} label="Overview" />
@@ -150,7 +172,12 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
             {footnote.label}: {footnote.value}
           </span>
         </div>
-        <button type="button" aria-expanded={uiOpen} onClick={onUiToggle} className={`${styles.link} ${styles.uiEntry}`}>
+        <button type="button" aria-expanded={uiOpen}
+          onClick={() => {
+            closeMenu()
+            onUiToggle()
+          }}
+          className={`${styles.link} ${styles.uiEntry}`}>
           <span className={styles.icon}>
             <PaletteIcon />
           </span>

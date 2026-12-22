@@ -26,6 +26,16 @@ This is a personal project. Comptoir is a fictional invoicing software; its cust
 | --- | --- |
 | ![A refund request waiting for a decision, with the agent's confidence, its unsent reply and four possible actions](docs/screenshots/conversations-light.png) | ![Actions with their level of autonomy, and the limits of the selected one](docs/screenshots/agent-settings-dark.png) |
 
+## Buying an agent, designed for the phone
+
+Approving a trial or fixing a failed activation often happens away from a desk, so I designed the purchase journey for the phone first: 11 flows, from choosing an agent to trial, approval, payment and cancellation.
+
+| Choose | Approve | Know what comes next | Recover |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-catalogue.png" width="200" alt="The mobile catalogue: agents grouped by need, each with its price and the rule that protects the buyer"> | <img src="docs/screenshots/mobile-approval.png" width="200" alt="An approval request that lists the exact terms: product, first charge, promotion and expiry date"> | <img src="docs/screenshots/mobile-trial.png" width="200" alt="Trials about to end, with each future charge and its date"> | <img src="docs/screenshots/mobile-failure.png" width="200" alt="One agent failed to activate; the others keep working and no charge is scheduled for it"> |
+
+The flows are designed in Figma. This repository codes the catalogue and the state of each agent, and stops before checkout.
+
 ## Screens
 
 | Screen | What a person does there |
@@ -41,7 +51,7 @@ This is a personal project. Comptoir is a fictional invoicing software; its cust
 - **One source of truth.** Colours, type, spacing, radii and shadows live in [`tokens/`](tokens/). Style Dictionary builds them into CSS variables: each theme maps the same semantic roles to its own palette.
 - **Three themes.** Light, high contrast and dark. Text contrast meets WCAG AA (4.5:1), checked with axe-core on the five screens in each theme. The palette follows macOS system colours, darkened where text needed it.
 - **Tokens you can change live.** *Interface settings*, in the side menu, edits density, colour, shape and text size. Each control names the token it writes, checks contrast as you pick, and exports the result as JSON.
-- **Desktop first, usable on a phone.** Below 800 px the menu moves to the top and the screens stack in one column.
+- **A desktop console that works on a phone.** Below 800 px the menu becomes a compact bar, the screens stack in one column, and nothing scrolls sideways from 320 px up.
 
 ## Run it locally
 
