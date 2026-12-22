@@ -8,7 +8,7 @@
 export const MIN_REVIEWS_TO_RATE = 10
 
 export const TRIAL_DAYS = 14
-export const VAT_RATE = 0.2
+const VAT_RATE = 0.2
 
 export type NeedId = 'paid' | 'books' | 'support'
 
@@ -17,6 +17,9 @@ export const NEEDS: { id: NeedId; title: string; desc: string }[] = [
   { id: 'books', title: 'Reduce manual accounting', desc: 'Bank matching, VAT checks and receipts done before you look.' },
   { id: 'support', title: 'Improve customer support', desc: 'Disputes sorted and customers answered in their language.' },
 ]
+
+/** What a person can do from an agent's card. */
+export type AgentAction = 'add' | 'trial' | 'cancel' | 'remind' | 'remove' | 'support' | 'settings'
 
 export type AgentStatus =
   /** Can be added: the trial starts once the agent is ready, not at checkout. */

@@ -89,7 +89,7 @@ const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'sho
 export const formatDay = (t: number) => dayFormat.format(new Date(t))
 
 /** "4–10 Nov", or "28 Nov – 4 Dec" across two months. */
-export function formatSpan(from: number, to: number) {
+function formatSpan(from: number, to: number) {
   if (from === to) return formatDay(from)
   const a = new Date(from)
   const b = new Date(to)
