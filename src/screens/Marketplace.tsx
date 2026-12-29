@@ -159,7 +159,7 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
                 <span className={styles.needFoot}>
                   <span className={styles.monos} aria-hidden="true">
                     {list.map((a) => (
-                      <span key={a.id} data-need={n.id}>
+                      <span key={a.id}>
                         {a.mono}
                       </span>
                     ))}

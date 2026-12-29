@@ -26,18 +26,9 @@
   border-radius: var(--radius-s);
   font-size: var(--font-size-s);
   font-weight: var(--font-weight-bold);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.mono[data-need='paid'] {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-}
-
-.mono[data-need='books'] {
-  background: var(--color-success-soft);
-  color: var(--color-success);
+  /* Neutral: on this screen, colour only says how an agent is doing. */
+  background: var(--color-seg-track);
+  color: var(--color-text);
 }
 
 .titles {
