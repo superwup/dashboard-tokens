@@ -4,7 +4,7 @@ When an AI agent answers customers, someone still has to answer for the agent. C
 
 **[Open the live prototype](https://superwup.github.io/dashboard-tokens/)** · Designed by [Pol Goasdoué](https://www.linkedin.com/in/polgoasdoue/), coded with Claude
 
-[![The Overview screen: 4,218 conversations in 30 days, 71.4% resolved by the agent, and the reasons it handed over](docs/screenshots/overview-light.png)](https://superwup.github.io/dashboard-tokens/)
+[![The Overview screen: 4,218 conversations in 30 days, 71.4% resolved by the agent, and the five customers waiting for a person](docs/screenshots/overview-light.png)](https://superwup.github.io/dashboard-tokens/)
 
 This is a personal project. Comptoir is a fictional invoicing software; its customers and figures are invented and generated in the browser. There is no backend.
 
@@ -51,7 +51,7 @@ The flows are designed in Figma. This repository codes the catalogue and the sta
 - **One source of truth.** Colours, type, spacing, radii and shadows live in [`tokens/`](tokens/). Style Dictionary builds them into CSS variables: each theme maps the same semantic roles to its own palette.
 - **Three themes.** Light, high contrast and dark. Text contrast meets WCAG AA (4.5:1), checked with axe-core on the five screens in each theme and tested on the tokens themselves. The palette follows macOS system colours, darkened where text needed it.
 - **Tokens you can change live.** *Interface settings*, in the side menu, edits density, colour, shape and text size. Each control names the token it writes, checks contrast as you pick, and exports the result as JSON.
-- **A desktop console that works on a phone.** Below 800 px the menu becomes a compact bar, the screens stack in one column, and nothing scrolls sideways from 320 px up.
+- **A desktop console that works on a phone.** Up to 1020 px the menu becomes a compact bar and a second token file, [`tokens/compact.json`](tokens/compact.json), takes text and controls to finger size. A conversation or an article replaces its list instead of opening out of sight, and no page scrolls sideways from 320 px up.
 
 ## Run it locally
 
@@ -68,7 +68,7 @@ npm test         # figures, autonomy rules and token contrast
 React 19, TypeScript, Vite, CSS Modules and Style Dictionary 5. Pull requests are linted, tested and built; every push to `main` is then deployed to GitHub Pages.
 
 ```
-tokens/          raw palettes, semantic roles per theme, base sizes
+tokens/          raw palettes, semantic roles per theme, base and compact sizes
 src/data/        fictional data, metrics and a fake API with realistic delays
 src/screens/     the five screens
 src/components/  shared parts: side menu, charts, states, date range picker
