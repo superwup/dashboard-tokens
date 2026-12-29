@@ -36,7 +36,7 @@
 
 .range {
   width: 100%;
-  min-height: 32px;
+  min-height: var(--size-control);
   accent-color: var(--color-accent);
 }
 

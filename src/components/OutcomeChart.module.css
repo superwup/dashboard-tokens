@@ -39,7 +39,7 @@
   top: calc(-1 * var(--space-5));
   left: 0;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   color: var(--color-text-muted);
 }
 
@@ -47,7 +47,7 @@
   position: absolute;
   right: 0;
   translate: 0 50%;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
@@ -164,7 +164,7 @@
   flex: 1 1 0;
   min-width: 0;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   color: var(--color-text-muted);
 }
 
@@ -177,7 +177,7 @@
 @media (max-width: 700px) {
   .plot,
   .axis {
-    min-width: calc(var(--bars) * 7px);
+    min-width: calc(var(--bars) * 5px);
   }
   .plot,
   .axis {

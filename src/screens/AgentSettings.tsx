@@ -1,7 +1,9 @@
-import { useId, useState, type CSSProperties } from 'react'
+import { Fragment, useId, useState, type CSSProperties } from 'react'
+import { flushSync } from 'react-dom'
 import { fetchScreen, type DemoState } from '../data/api.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import { ErrorState, ListSkeleton } from '../components/States.tsx'
+import { INLINE_DETAIL, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useElementHeight } from '../hooks/useElementHeight.ts'
 import { LockIcon, ShieldIcon } from '../components/Icons.tsx'
 import {
@@ -31,7 +33,7 @@ interface SegProps<T extends string | number> {
   label: string
   options: { value: T; label: string; locked?: boolean; aria?: string }[]
   value: T
-  onChange: (value: T) => void
+  onChange: (value: T, button: HTMLElement) => void
 }
 
 /** A row of mutually exclusive buttons; locked options are shown but cannot be picked. */
@@ -45,7 +47,7 @@ function Seg<T extends string | number>({ label, options, value, onChange }: Seg
           aria-pressed={o.value === value}
           aria-label={o.aria}
           disabled={o.locked}
-          onClick={() => onChange(o.value)}
+          onClick={(e) => onChange(o.value, e.currentTarget)}
           className={styles.opt}
         >
           {o.locked && <LockIcon />}
@@ -56,6 +58,13 @@ function Seg<T extends string | number>({ label, options, value, onChange }: Seg
       ))}
     </div>
   )
+}
+
+/** Runs a change that adds or removes content above `el`, and keeps `el` where the finger is. */
+function inPlace(el: HTMLElement, change: () => void) {
+  const before = el.getBoundingClientRect().top
+  flushSync(change)
+  window.scrollBy(0, el.getBoundingClientRect().top - before)
 }
 
 /** A level's spoken name always contains the short label on its button, so voice control can find it. */
@@ -106,7 +115,10 @@ function AgentSettingsView() {
   // Edits stay a draft until "Apply changes"; the agent keeps running on the applied policy.
   const [draft, setDraft] = useState<AgentPolicy>(policy)
   const [basis, setBasis] = useState(policy)
-  const [selected, setSelected] = useState<ActionId>('refundIn')
+  // The detail sits beside the table, or opens under the selected row when the table needs the width.
+  const inline = useMediaQuery(INLINE_DETAIL)
+  const [picked, setSelected] = useState<ActionId | null>('refundIn')
+  const selected = picked ?? (inline ? null : 'refundIn')
   const ids = useId()
   const [toolbar, toolbarHeight] = useElementHeight<HTMLElement>()
 
@@ -133,15 +145,85 @@ function AgentSettingsView() {
   const changedAction = (id: ActionId) =>
     draft.actions[id].level !== policy.actions[id].level || draft.actions[id].threshold !== policy.actions[id].threshold || (id === 'refundIn' && limitsChanged)
 
-  const action = ACTIONS.find((a) => a.id === selected)!
-  const now = policy.actions[action.id]
-  const next = draft.actions[action.id]
-  const before = waitedForPerson(action, now, policy.refundLimits)
-  const after = waitedForPerson(action, next, draft.refundLimits)
-  const impact =
-    action.id === 'lookup'
-      ? `Reading an account changes nothing. The agent looked up ${n(action.volume)} accounts.`
-      : `Out of ${n(volumeOf(action))} ${action.unit}, ${n(after)} would have waited for a person${after === before ? ', as today.' : ` instead of ${n(before)} today.`}`
+  const renderDetail = (action: (typeof ACTIONS)[number]) => {
+    const now = policy.actions[action.id]
+    const next = draft.actions[action.id]
+    const before = waitedForPerson(action, now, policy.refundLimits)
+    const after = waitedForPerson(action, next, draft.refundLimits)
+    const impact =
+      action.id === 'lookup'
+        ? `Reading an account changes nothing. The agent looked up ${n(action.volume)} accounts.`
+        : `Out of ${n(volumeOf(action))} ${action.unit}, ${n(after)} would have waited for a person${after === before ? ', as today.' : ` instead of ${n(before)} today.`}`
+    return (
+      <>
+        <div className={styles.levelBox}>
+          <span className={styles.note}>Level</span>
+          <strong>{LEVELS[next.level].name}</strong>
+          <span className={styles.muted}>
+            {LEVELS[next.level].does} You get: {LEVELS[next.level].guarantee}
+          </span>
+        </div>
+
+        <div className={styles.cap}>
+          <LockIcon size={14} />
+          <span>
+            <strong>Highest level: {LEVELS[action.cap].name}.</strong> {action.capWhy}
+          </span>
+        </div>
+
+        {action.usesThreshold && next.level >= 3 && (
+          <div className={styles.stackTight}>
+            <div className={styles.thresholdHead}>
+              <label htmlFor={`${ids}-thr`} className={styles.strong}>
+                Hand over below this confidence
+              </label>
+              <span className={styles.thresholdValue}>{next.threshold}%</span>
+            </div>
+            <input
+              id={`${ids}-thr`}
+              type="range"
+              min={30}
+              max={90}
+              step={5}
+              value={next.threshold}
+              onChange={(e) => setAction(action.id, { threshold: Number(e.target.value) })}
+              className={styles.range}
+            />
+          </div>
+        )}
+
+        {action.limits && next.level === 4 && (
+          <div className={styles.stackTight}>
+            <span className={styles.strong}>Limits for acting alone</span>
+            <div className={styles.limits}>
+              <span className={styles.muted}>Within</span>
+              <Seg
+                label="Days after payment"
+                value={draft.refundLimits.days}
+                onChange={(days) => setLimits({ days })}
+                options={[14, 30, 60].map((d) => ({ value: d, label: `${d} days` }))}
+              />
+              <span className={styles.muted}>up to</span>
+              <Seg
+                label="Maximum amount"
+                value={draft.refundLimits.amount}
+                onChange={(amount) => setLimits({ amount })}
+                options={[100, 250, 500].map((a) => ({ value: a, label: `€${a}` }))}
+              />
+            </div>
+            <span className={styles.note}>Outside these limits, refunds always wait for a person.</span>
+          </div>
+        )}
+
+        <div role="status" className={styles.impact}>
+          <span className={styles.note}>Effect on the last 30 days</span>
+          <span>{impact}</span>
+        </div>
+      </>
+    )
+  }
+
+  const beside = ACTIONS.find((a) => a.id === (selected ?? 'refundIn'))!
 
   return (
     <>
@@ -206,118 +288,72 @@ function AgentSettingsView() {
               </thead>
               <tbody>
                 {ACTIONS.map((a) => (
-                  <tr key={a.id} aria-selected={a.id === selected} className={styles.row}>
-                    <td>
-                      <button type="button" onClick={() => setSelected(a.id)} className={styles.actionName}>
-                        <span className={styles.strong}>{a.name}</span>
-                        <span className={styles.muted}>{a.desc}</span>
-                        <span className="visually-hidden">Show details</span>
-                      </button>
-                      {changedAction(a.id) && <span className={styles.notApplied}>Not applied</span>}
-                    </td>
-                    <td className={styles.risk}>
-                      <div>
-                        <span className={styles.muted}>Paid by </span>
-                        {a.bears}
-                      </div>
-                      <div>
-                        <span className={styles.muted}>Undo </span>
-                        {a.undo}
-                      </div>
-                    </td>
-                    <td>
-                      <Seg<Level>
-                        label={`Level for ${a.name}`}
-                        value={draft.actions[a.id].level}
-                        onChange={(level) => setAction(a.id, { level })}
-                        options={LEVELS.map((lv, i) => ({
-                          value: i as Level,
-                          label: lv.short,
-                          locked: i > a.cap,
-                          aria: `${levelName(lv)}${i > a.cap ? ', not allowed for this action' : ''}`,
-                        }))}
-                      />
-                    </td>
-                  </tr>
+                  <Fragment key={a.id}>
+                    <tr aria-selected={a.id === selected} className={styles.row}>
+                      <td>
+                        <button
+                          type="button"
+                          aria-expanded={inline ? a.id === selected : undefined}
+                          aria-controls={inline && a.id === selected ? `${ids}-inline` : undefined}
+                          onClick={(e) => inPlace(e.currentTarget, () => setSelected(inline && a.id === selected ? null : a.id))}
+                          className={styles.actionName}
+                        >
+                          <span className={styles.strong}>{a.name}</span>
+                          <span className={styles.muted}>{a.desc}</span>
+                          <span className="visually-hidden">Show details</span>
+                        </button>
+                        {changedAction(a.id) && <span className={styles.notApplied}>Not applied</span>}
+                      </td>
+                      <td className={styles.risk}>
+                        <div>
+                          <span className={styles.muted}>Paid by </span>
+                          {a.bears}
+                        </div>
+                        <div>
+                          <span className={styles.muted}>Undo </span>
+                          {a.undo}
+                        </div>
+                      </td>
+                      <td>
+                        <Seg<Level>
+                          label={`Level for ${a.name}`}
+                          value={draft.actions[a.id].level}
+                          onChange={(level, button) => inPlace(button, () => setAction(a.id, { level }))}
+                          options={LEVELS.map((lv, i) => ({
+                            value: i as Level,
+                            label: lv.short,
+                            locked: i > a.cap,
+                            aria: `${levelName(lv)}${i > a.cap ? ', not allowed for this action' : ''}`,
+                          }))}
+                        />
+                      </td>
+                    </tr>
+                    {inline && a.id === selected && (
+                      <tr id={`${ids}-inline`} className={styles.inlineRow}>
+                        <td colSpan={3}>
+                          <div className={styles.inlineDetail}>{renderDetail(a)}</div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
 
-        <aside aria-labelledby={`${ids}-detail`} className={`${styles.card} ${styles.detail}`}>
-          <div className={styles.stackTight}>
-            <span className={styles.note}>Selected action</span>
-            <h2 id={`${ids}-detail`} className={styles.detailTitle}>
-              {action.name}
-            </h2>
-            <span className={styles.muted}>{action.desc}</span>
-          </div>
-
-          <div className={styles.levelBox}>
-            <span className={styles.note}>Level</span>
-            <strong>{LEVELS[next.level].name}</strong>
-            <span className={styles.muted}>
-              {LEVELS[next.level].does} You get: {LEVELS[next.level].guarantee}
-            </span>
-          </div>
-
-          <div className={styles.cap}>
-            <LockIcon size={14} />
-            <span>
-              <strong>Highest level: {LEVELS[action.cap].name}.</strong> {action.capWhy}
-            </span>
-          </div>
-
-          {action.usesThreshold && next.level >= 3 && (
+        {!inline && (
+          <aside aria-labelledby={`${ids}-detail`} className={`${styles.card} ${styles.detail}`}>
             <div className={styles.stackTight}>
-              <div className={styles.thresholdHead}>
-                <label htmlFor={`${ids}-thr`} className={styles.strong}>
-                  Hand over below this confidence
-                </label>
-                <span className={styles.thresholdValue}>{next.threshold}%</span>
-              </div>
-              <input
-                id={`${ids}-thr`}
-                type="range"
-                min={30}
-                max={90}
-                step={5}
-                value={next.threshold}
-                onChange={(e) => setAction(action.id, { threshold: Number(e.target.value) })}
-                className={styles.range}
-              />
+              <span className={styles.note}>Selected action</span>
+              <h2 id={`${ids}-detail`} className={styles.detailTitle}>
+                {beside.name}
+              </h2>
+              <span className={styles.muted}>{beside.desc}</span>
             </div>
-          )}
-
-          {action.limits && next.level === 4 && (
-            <div className={styles.stackTight}>
-              <span className={styles.strong}>Limits for acting alone</span>
-              <div className={styles.limits}>
-                <span className={styles.muted}>Within</span>
-                <Seg
-                  label="Days after payment"
-                  value={draft.refundLimits.days}
-                  onChange={(days) => setLimits({ days })}
-                  options={[14, 30, 60].map((d) => ({ value: d, label: `${d} days` }))}
-                />
-                <span className={styles.muted}>up to</span>
-                <Seg
-                  label="Maximum amount"
-                  value={draft.refundLimits.amount}
-                  onChange={(amount) => setLimits({ amount })}
-                  options={[100, 250, 500].map((a) => ({ value: a, label: `€${a}` }))}
-                />
-              </div>
-              <span className={styles.note}>Outside these limits, refunds always wait for a person.</span>
-            </div>
-          )}
-
-          <div role="status" className={styles.impact}>
-            <span className={styles.note}>Effect on the last 30 days</span>
-            <span>{impact}</span>
-          </div>
-        </aside>
+            {renderDetail(beside)}
+          </aside>
+        )}
       </div>
 
       <section aria-labelledby={`${ids}-identity`} className={`${styles.card} ${styles.identity}`}>

@@ -1,5 +1,7 @@
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { readStored, store } from '../data/storage.ts'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { DemoState } from '../data/api.ts'
+import { COMPACT, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { NEXT_THEME, THEMES, THEME_LABEL, type Theme } from '../hooks/useTheme.ts'
 import { BookIcon, ChatIcon, ContrastIcon, MoonIcon, OverviewIcon, PaletteIcon, SidebarIcon, SlidersIcon, StoreIcon, SunIcon } from './Icons.tsx'
 import styles from './Sidebar.module.css'
@@ -40,13 +42,6 @@ const DEMO_LABEL: Record<DemoState, string> = {
 
 const KEY = 'comptoir-sidebar'
 
-// On narrow screens the menu is a compact bar that opens on demand, so it never collapses to icons.
-const narrowQuery = window.matchMedia('(max-width: 800px)')
-const subscribe = (onChange: () => void) => {
-  narrowQuery.addEventListener('change', onChange)
-  return () => narrowQuery.removeEventListener('change', onChange)
-}
-
 interface NavLinkProps {
   href: string
   current: boolean
@@ -81,14 +76,15 @@ function NavLink({ href, current, icon, label, count }: NavLinkProps) {
 }
 
 export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, theme, onThemeChange, uiOpen, onUiToggle, tone, active }: SidebarProps) {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(KEY) === 'collapsed')
+  const [collapsed, setCollapsed] = useState(() => readStored(KEY) === 'collapsed')
   const toggle = () =>
     setCollapsed((c) => {
-      localStorage.setItem(KEY, c ? 'expanded' : 'collapsed')
+      store(KEY, c ? 'expanded' : 'collapsed')
       return !c
     })
 
-  const narrow = useSyncExternalStore(subscribe, () => narrowQuery.matches)
+  // On small screens the menu is a compact bar that opens on demand, so it never collapses to icons.
+  const narrow = useMediaQuery(COMPACT)
   const isCollapsed = collapsed && !narrow
 
   const [open, setOpen] = useState(false)
@@ -100,8 +96,23 @@ export function Sidebar({ route, decisionCount, footnote, demo, onDemoChange, th
     menuButton.current?.focus()
   }
 
+  // The open menu lies over the page: touching the page, or going elsewhere, closes it.
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    const onDown = (e: PointerEvent) => !nav.current?.contains(e.target as Node) && close()
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('hashchange', close)
+    return () => {
+      window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('hashchange', close)
+    }
+  }, [open])
+
   return (
     <nav
+      ref={nav}
       aria-label="Main"
       className={styles.sidebar}
       data-collapsed={isCollapsed || undefined}

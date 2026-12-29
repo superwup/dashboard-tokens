@@ -4,9 +4,12 @@ import { fetchConversations, type DemoState } from '../data/api.ts'
 import { flipsAt, rowStatus, type RowStatus } from '../data/status.ts'
 import { HANDOFF_REASON_SHORT, type Conversation, type HandoffReason } from '../data/types.ts'
 import { useRequest } from '../hooks/useRequest.ts'
+import { useDetailFocus } from '../hooks/useDetailFocus.ts'
+import { SINGLE_PANE, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useConsoleState } from '../state/console.ts'
 import { ConversationDetail } from '../components/ConversationDetail.tsx'
 import { ConversationList } from '../components/ConversationList.tsx'
+import { DetailHeader } from '../components/DetailHeader.tsx'
 import { ChatIcon, SearchIcon } from '../components/Icons.tsx'
 import { EmptyState, ErrorState } from '../components/States.tsx'
 import { ThresholdControl } from '../components/ThresholdControl.tsx'
@@ -70,6 +73,46 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
   const toAgent = all.filter((c) => flipsAt(c, threshold, preview) === 'to_agent').length
   const belowNow = all.filter((c) => c.confidence < threshold && (c.outcome === 'resolved_by_agent' || c.handoff?.reason === 'low_confidence')).length
   const selected = all.find((c) => c.id === selectedId)
+  // After a decision, the next customer who still waits for one.
+  const next = all.find((c) => rowStatus(c) === 'decision' && !decisions[c.id] && c.id !== selectedId)
+
+  // Too narrow for two panes: the conversation replaces the list, which keeps its filters for the way back.
+  const single = useMediaQuery(SINGLE_PANE)
+  useDetailFocus(selected?.id, 'detail-title', single)
+
+  const thresholdControl = (
+    <ThresholdControl
+      applied={threshold}
+      preview={preview}
+      onPreview={setPreview}
+      onApply={() => setThreshold(preview)}
+      toPerson={toPerson}
+      toAgent={toAgent}
+      belowNow={belowNow}
+      total={all.length}
+    />
+  )
+  const detail = selected && (
+    <ConversationDetail
+      key={selected.id}
+      conversation={selected}
+      decision={decisions[selected.id]}
+      threshold={threshold}
+      onDecide={(d) => decide(selected.id, d)}
+      onClose={single ? undefined : () => onSelect(undefined)}
+      next={next}
+      onNext={onSelect}
+    />
+  )
+
+  if (single && selected) {
+    return (
+      <>
+        <DetailHeader screen="Conversations" back="All conversations" onBack={() => onSelect(undefined)} />
+        {detail}
+      </>
+    )
+  }
 
   return (
     <>
@@ -87,7 +130,7 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
                   <span className="wl" data-label={label}>
                     {label}
                   </span>
-                  <span className={styles.count}>{base.filter((c) => inTab(c, id)).length.toLocaleString('en-GB')}</span>
+                  <span className={styles.count}>{base.filter((c) => inTab(c, id) && !(id === 'decision' && decisions[c.id])).length.toLocaleString('en-GB')}</span>
                 </button>
               ))}
             </div>
@@ -141,17 +184,17 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
 
       {load.status === 'ready' && all.length > 0 && (
         <>
-
-          <ThresholdControl
-            applied={threshold}
-            preview={preview}
-            onPreview={setPreview}
-            onApply={() => setThreshold(preview)}
-            toPerson={toPerson}
-            toAgent={toAgent}
-            belowNow={belowNow}
-            total={all.length}
-          />
+          {single ? (
+            // The list is the task here; the rule behind it opens on demand.
+            <details className={styles.fold}>
+              <summary>
+                Handover threshold <span className={styles.foldValue}>{preview}%</span>
+              </summary>
+              {thresholdControl}
+            </details>
+          ) : (
+            thresholdControl
+          )}
 
           <div className={styles.split} data-open={selected ? true : undefined} style={{ '--toolbar-height': `${toolbarHeight}px` } as CSSProperties}>
             <section aria-label="Conversation list" className={styles.list}>
@@ -189,16 +232,7 @@ export function Conversations({ demo, selectedId, onSelect }: ConversationsProps
               )}
             </section>
 
-            {selected && (
-              <ConversationDetail
-                key={selected.id}
-                conversation={selected}
-                decision={decisions[selected.id]}
-                threshold={threshold}
-                onDecide={(d) => decide(selected.id, d)}
-                onClose={() => onSelect(undefined)}
-              />
-            )}
+            {detail}
           </div>
         </>
       )}

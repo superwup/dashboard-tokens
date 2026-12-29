@@ -30,7 +30,7 @@
   gap: var(--space-4);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1121px) {
   .side {
     position: sticky;
     top: calc(68px + var(--space-4));
@@ -70,14 +70,14 @@
   padding: 2px;
   gap: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .seg button {
-  min-height: 28px;
+  min-height: var(--size-segment);
   padding: 0 14px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text-muted);
   font: var(--font-weight-medium) var(--font-size-s) var(--font-family-body);
@@ -129,8 +129,20 @@
   cursor: pointer;
 }
 
-.row:last-child {
-  border-bottom: 0;
+/* Says what the red figures mean, so colour is not the only clue. */
+.key {
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.key span {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-semibold);
+}
+
+.detailTitle:focus {
+  outline: none;
 }
 
 .row:hover {
@@ -139,7 +151,6 @@
 
 .row[aria-pressed='true'] {
   background: var(--color-accent-soft);
-  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .rowText {
@@ -179,15 +190,15 @@
   align-items: center;
   justify-self: start;
   align-self: flex-start;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
 }
 
-.row .chip {
-  align-self: center;
+.chipCell {
+  display: flex;
 }
 
 .chip[data-status='published'] {
@@ -205,14 +216,57 @@
   background: var(--color-handoff-soft);
 }
 
+/* Phones: the status sits under the title; "Published" is the norm, so it is left out. */
 @media (max-width: 600px) {
+  .bar,
+  .head,
+  .row,
+  .key {
+    padding-inline: var(--space-4);
+  }
   .head,
   .row {
-    grid-template-columns: minmax(0, 1fr) 48px 56px;
+    grid-template-columns: minmax(0, 1fr) 40px 56px;
+    gap: var(--space-1) var(--space-2);
   }
   .head > :nth-child(2),
-  .row > .chip {
+  .chipCell[data-status='published'] {
     display: none;
+  }
+  .row {
+    min-height: 60px;
+    padding-block: var(--space-3);
+  }
+  .rowText {
+    grid-area: 1 / 1;
+  }
+  .chipCell {
+    grid-area: 2 / 1;
+  }
+  .num {
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+  .num + .num {
+    grid-column: 3;
+  }
+  .rowSub {
+    white-space: normal;
+  }
+  .side {
+    padding: var(--space-4);
+  }
+  .actions > .primary {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .linkRow {
+    min-height: var(--size-touch);
+  }
+  .link {
+    min-height: var(--size-touch);
+    display: inline-flex;
+    align-items: center;
   }
 }
 
@@ -320,7 +374,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 7px;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--color-surface) 88%, transparent);
 }
 
@@ -339,7 +393,7 @@
 }
 
 .count {
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
@@ -442,15 +496,15 @@
 
 .stat {
   padding: var(--space-3);
-  border-radius: 10px;
-  background: var(--color-surface-raised);
+  border-radius: var(--radius-s);
+  background: var(--color-bg);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
 .statValue {
-  font-size: 22px;
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
@@ -460,7 +514,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--color-handoff-soft);
 }
 
@@ -481,8 +535,8 @@
   min-height: var(--size-control);
   padding: 0 8px;
   border: 1px solid var(--color-border);
-  border-radius: 7px;
-  background: var(--color-surface);
+  border-radius: var(--radius-s);
+  background-color: var(--color-surface);
   color: var(--color-text);
   font: var(--font-weight-medium) var(--font-size-s) var(--font-family-body);
 }
@@ -499,7 +553,7 @@
   min-height: var(--size-control);
   padding: 0 14px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
   cursor: pointer;
   display: inline-flex;
@@ -556,7 +610,7 @@
   min-height: 36px;
   padding: 0 var(--space-2);
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text);
   font: var(--font-weight-medium) var(--font-size-s) var(--font-family-body);

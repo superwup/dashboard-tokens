@@ -1,12 +1,11 @@
 /* From → To, in a segmented track; outlined in accent when a custom range is on. */
 .range {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .range[data-custom] {
@@ -17,10 +16,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: var(--size-segment);
   padding: 0 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text);
   font-size: var(--font-size-s);
@@ -48,7 +47,7 @@
 }
 
 .key {
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -67,11 +66,11 @@
   font-size: var(--font-size-xs);
 }
 
-/* The picker */
+/* The picker hangs from the page toolbar, so it stays on screen even when the controls wrap. */
 .popover {
   position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
+  right: var(--layout-inset-x);
+  top: calc(100% - var(--space-2));
   z-index: 40;
   width: 534px;
   max-width: calc(100vw - 32px);
@@ -115,7 +114,7 @@
 }
 
 .fieldKey {
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -127,7 +126,7 @@
 }
 
 .fieldValue {
-  font-size: 14px;
+  font-size: var(--font-size-m);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -155,7 +154,7 @@
 .monthTitle {
   text-align: center;
   line-height: 28px;
-  font-size: 14px;
+  font-size: var(--font-size-m);
   font-weight: var(--font-weight-bold);
 }
 
@@ -195,7 +194,7 @@
 .weekday {
   padding-bottom: var(--space-1);
   text-align: center;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
 }
@@ -276,10 +275,10 @@
 
 .cancel,
 .apply {
-  min-height: 32px;
+  min-height: var(--size-control);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
@@ -299,4 +298,67 @@
 .apply:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* Phones: a sheet at the bottom of the screen, days at finger size. */
+@media (max-width: 1020px) {
+  .range {
+    justify-content: space-between;
+  }
+
+  .trigger {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .popover {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-width: 480px;
+    margin-inline: auto;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 32%);
+  }
+
+  .month {
+    width: 100%;
+  }
+
+  .nav {
+    width: var(--size-touch);
+    height: var(--size-touch);
+  }
+
+  .monthTitle {
+    line-height: var(--size-touch);
+  }
+
+  .day {
+    height: var(--size-touch);
+  }
+
+  .day > span {
+    width: 40px;
+    height: 40px;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+  }
+
+  .hint {
+    flex: 1 0 100%;
+  }
+
+  .cancel,
+  .apply {
+    flex: 1 1 0;
+    font-size: var(--font-size-s);
+  }
 }

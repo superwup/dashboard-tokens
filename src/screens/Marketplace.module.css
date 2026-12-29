@@ -7,11 +7,67 @@
 }
 
 .toast {
-  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-m);
+  background: var(--color-text);
+  color: var(--color-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  font-size: var(--font-size-s);
+}
+
+.dismiss {
+  flex: none;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 0;
   border-radius: var(--radius-s);
-  background: var(--color-accent-soft);
+  background: transparent;
+  color: inherit;
+  font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
+  cursor: pointer;
+}
+
+.dismiss:focus-visible {
+  outline-color: var(--color-bg);
+}
+
+/* What needs a person comes before the shop. */
+.attention {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  min-height: var(--size-touch);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-m);
+  background: var(--color-handoff-soft);
   color: var(--color-text);
   font-size: var(--font-size-s);
+  text-align: left;
+  cursor: pointer;
+}
+
+.attentionGo {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-handoff);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Sticks to the bottom of the screen; empty, it takes no space. */
+.dock {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .search {
@@ -158,14 +214,14 @@ section > .h2 {
   padding: 2px;
   gap: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .seg button {
-  min-height: 28px;
+  min-height: var(--size-segment);
   padding: 0 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   font: var(--font-weight-medium) var(--font-size-s) var(--font-family-body);
   color: var(--color-text);
@@ -196,7 +252,7 @@ section > .h2 {
   padding: 0 var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   color: var(--color-text);
   font-size: var(--font-size-s);
 }
@@ -220,9 +276,6 @@ section > .h2 {
 }
 
 .selection {
-  position: sticky;
-  bottom: var(--space-4);
-  z-index: 6;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -249,22 +302,55 @@ section > .h2 {
   min-height: var(--size-control);
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   background: var(--color-accent);
   color: var(--color-surface);
   font: var(--font-weight-semibold) var(--font-size-s) var(--font-family-body);
   cursor: pointer;
 }
 
-@media (max-width: 800px) {
-  .seg button,
-  .clear,
-  .review,
+.seg button[aria-pressed='true'] span {
+  color: inherit;
+}
+
+/* Phones: needs become three short lines, so the first agents show without a long scroll. */
+@media (max-width: 600px) {
+  .need {
+    padding: var(--space-3) var(--space-4);
+    gap: 2px;
+  }
+
+  .needFoot {
+    display: none;
+  }
+
+  .needs {
+    gap: var(--space-2);
+  }
+
+  .tools > .select {
+    flex: 1 0 100%;
+  }
+
   .select select {
-    min-height: var(--size-touch);
+    flex: 1;
+  }
+
+  .seg {
+    flex: 1;
+  }
+
+  .seg button {
+    flex: 1;
+  }
+
+  .review {
+    flex: 1 0 100%;
   }
 }
 
-.seg button[aria-pressed='true'] span {
-  color: inherit;
+@media (max-width: 1020px) {
+  .dock {
+    bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  }
 }

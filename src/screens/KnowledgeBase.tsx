@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { fetchScreen, type DemoState } from '../data/api.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import { EmptyState, ErrorState, ListSkeleton } from '../components/States.tsx'
+import { useDetailFocus } from '../hooks/useDetailFocus.ts'
+import { SINGLE_PANE, useMediaQuery } from '../hooks/useMediaQuery.ts'
+import { DetailHeader } from '../components/DetailHeader.tsx'
 import { BookIcon } from '../components/Icons.tsx'
 import { ARTICLES, ARTICLE_LINKS, WRITERS, isHot, neighbours, type Article } from '../data/knowledge.ts'
 import overview from './Overview.module.css'
@@ -77,7 +80,9 @@ export function KnowledgeBase({ demo }: { demo: DemoState }) {
 
 function KnowledgeView() {
   const [view, setView] = useState<View>('list')
-  const [selected, setSelected] = useState<string | null>(FIRST_GAP)
+  // Too narrow for two panes: the list comes first, and an article replaces it.
+  const single = useMediaQuery(SINGLE_PANE)
+  const [selected, setSelected] = useState<string | null>(single ? null : FIRST_GAP)
   const [assigned, setAssigned] = useState<Record<string, string>>({})
   const [draftAssignee, setDraftAssignee] = useState<string | null>(null)
   const [flagged, setFlagged] = useState<Record<string, boolean>>({})
@@ -98,16 +103,134 @@ function KnowledgeView() {
   const summary = `${ARTICLES.length - missing.length} articles · ${missing.length} missing, ${unowned} without an owner`
   const detail = selected ? byId[selected] : null
   const related = detail ? new Set([detail.id, ...neighbours(detail.id)]) : null
+  const alone = single && view === 'list'
+  useDetailFocus(alone && detail ? detail.id : undefined, 'kb-detail-title', alone)
   const assignee = draftAssignee ?? (detail && assigned[detail.id]) ?? ''
+
+  const side = (
+    <aside className={styles.side} aria-labelledby="kb-detail-title" aria-live="polite">
+      {detail ? (
+        <>
+          <div className={styles.stackTight}>
+            {chip(detail)}
+            <h2 id="kb-detail-title" tabIndex={-1} className={styles.detailTitle}>
+              {detail.title}
+            </h2>
+            <span className={styles.what}>{detail.summary}</span>
+          </div>
+          <div className={styles.stats}>
+            <div className={styles.stat}>
+              <span className={styles.note}>{detail.status === 'missing' ? 'Times searched' : 'Used in'}</span>
+              <span className={styles.statValue}>{detail.uses}</span>
+            </div>
+            <div className={styles.stat}>
+              <span className={styles.note}>Ended with a person</span>
+              <span className={styles.statValue} data-alert={detail.status === 'missing' || isHot(detail)}>
+                {detail.handedOver}
+              </span>
+            </div>
+          </div>
+          <span className={styles.note}>Latest: {detail.latest}</span>
+
+          {detail.status === 'missing' ? (
+            <div className={styles.decide}>
+              <span className={styles.decideTitle}>A person decides who writes it</span>
+              <span className={styles.note}>The agent will not write a help article on its own. Until one exists, these conversations keep going to a person.</span>
+              <label className={styles.field}>
+                Assign to
+                <select value={assignee} onChange={(e) => setDraftAssignee(e.target.value)}>
+                  <option value="">Choose a person</option>
+                  {WRITERS.map((w) => (
+                    <option key={w.name} value={w.name}>
+                      {w.name}, {w.role}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={!assignee || assignee === assigned[detail.id]}
+                  onClick={() => {
+                    setAssigned({ ...assigned, [detail.id]: assignee })
+                    setDraftAssignee(null)
+                  }}
+                >
+                  Assign
+                </button>
+                <span className={styles.note}>
+                  {assigned[detail.id] ? `Assigned to ${assigned[detail.id]}. They are told which conversations to read.` : 'Nobody owns this yet.'}
+                </span>
+              </div>
+              {detail.conversationId && (
+                <a className={styles.link} href={`#/conversations/${detail.conversationId}`}>
+                  Open the latest conversation
+                </a>
+              )}
+            </div>
+          ) : (
+            <div className={styles.actions}>
+              <a className={styles.secondary} href={detail.conversationId ? `#/conversations/${detail.conversationId}` : '#/conversations'}>
+                See the conversations
+              </a>
+              <button
+                type="button"
+                className={styles.secondary}
+                aria-pressed={!!flagged[detail.id]}
+                onClick={() =>
+                  setFlagged({
+                    ...flagged,
+                    [detail.id]: !flagged[detail.id],
+                  })
+                }
+              >
+                {flagged[detail.id] ? 'Flagged as outdated' : 'Flag as outdated'}
+              </button>
+            </div>
+          )}
+
+          <div className={styles.links}>
+            <span className={styles.linksTitle}>Used in the same conversations as</span>
+            {neighbours(detail.id).map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.linkRow}
+                onClick={() => {
+                  setSelected(id)
+                  setDraftAssignee(null)
+                }}
+              >
+                <span>{byId[id].title}</span>
+                {chip(byId[id])}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 id="kb-detail-title" className={styles.h2}>
+            Pick an article
+          </h2>
+          <span className={styles.what}>Start with the missing ones: each was searched by the agent, found nothing, and sent the customer to a person.</span>
+        </>
+      )}
+    </aside>
+  )
+
+  if (alone && detail) {
+    return (
+      <>
+        <DetailHeader screen="Knowledge base" back="All articles" onBack={() => setSelected(null)} />
+        {side}
+      </>
+    )
+  }
 
   return (
     <>
-      <header className={overview.header}>
-        <div className={overview.titles}>
-          <h1 className={overview.title}>Knowledge base</h1>
-          <p className={overview.subtitle}>What the agent knows, what it searched for in vain, and where a person should write next.</p>
-        </div>
-      </header>
+      {HEADER}
 
       <div className={styles.wrap}>
         <section className={styles.main} aria-labelledby="kb-title">
@@ -206,131 +329,28 @@ function KnowledgeView() {
                 <span className={styles.right}>To a person</span>
               </div>
               {SORTED.map((a) => (
-                <button key={a.id} type="button" className={styles.row} aria-pressed={a.id === selected} onClick={() => select(a.id)}>
+                <button key={a.id} type="button" data-row={a.id} className={styles.row} aria-pressed={a.id === selected} onClick={() => select(a.id)}>
                   <span className={styles.rowText}>
                     <span className={styles.rowTitle}>{a.title}</span>
                     <span className={styles.rowSub}>{a.status === 'missing' ? (assigned[a.id] ? `Assigned to ${assigned[a.id]}` : `Latest: ${a.latest}`) : a.summary}</span>
                   </span>
-                  {chip(a)}
+                  <span className={styles.chipCell} data-status={a.status}>
+                    {chip(a)}
+                  </span>
                   <span className={styles.num}>{a.uses}</span>
                   <span className={styles.num} data-alert={a.status === 'missing' || isHot(a)}>
                     {a.handedOver}
                   </span>
                 </button>
               ))}
+              <p className={styles.key}>
+                <span>In red:</span> one use in five or more ends with a person.
+              </p>
             </div>
           )}
         </section>
 
-        <aside className={styles.side} aria-labelledby="kb-detail-title" aria-live="polite">
-          {detail ? (
-            <>
-              <div className={styles.stackTight}>
-                {chip(detail)}
-                <h2 id="kb-detail-title" className={styles.detailTitle}>
-                  {detail.title}
-                </h2>
-                <span className={styles.what}>{detail.summary}</span>
-              </div>
-              <div className={styles.stats}>
-                <div className={styles.stat}>
-                  <span className={styles.note}>{detail.status === 'missing' ? 'Times searched' : 'Used in'}</span>
-                  <span className={styles.statValue}>{detail.uses}</span>
-                </div>
-                <div className={styles.stat}>
-                  <span className={styles.note}>Ended with a person</span>
-                  <span className={styles.statValue} data-alert={detail.status === 'missing' || isHot(detail)}>
-                    {detail.handedOver}
-                  </span>
-                </div>
-              </div>
-              <span className={styles.note}>Latest: {detail.latest}</span>
-
-              {detail.status === 'missing' ? (
-                <div className={styles.decide}>
-                  <span className={styles.decideTitle}>A person decides who writes it</span>
-                  <span className={styles.note}>The agent will not write a help article on its own. Until one exists, these conversations keep going to a person.</span>
-                  <label className={styles.field}>
-                    Assign to
-                    <select value={assignee} onChange={(e) => setDraftAssignee(e.target.value)}>
-                      <option value="">Choose a person</option>
-                      {WRITERS.map((w) => (
-                        <option key={w.name} value={w.name}>
-                          {w.name}, {w.role}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className={styles.actions}>
-                    <button
-                      type="button"
-                      className={styles.primary}
-                      disabled={!assignee || assignee === assigned[detail.id]}
-                      onClick={() => {
-                        setAssigned({ ...assigned, [detail.id]: assignee })
-                        setDraftAssignee(null)
-                      }}
-                    >
-                      Assign
-                    </button>
-                    <span className={styles.note}>
-                      {assigned[detail.id] ? `Assigned to ${assigned[detail.id]}. They are told which conversations to read.` : 'Nobody owns this yet.'}
-                    </span>
-                  </div>
-                  {detail.conversationId && (
-                    <a className={styles.link} href={`#/conversations/${detail.conversationId}`}>
-                      Open the latest conversation
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <div className={styles.actions}>
-                  <a className={styles.secondary} href={detail.conversationId ? `#/conversations/${detail.conversationId}` : '#/conversations'}>
-                    See the conversations
-                  </a>
-                  <button
-                    type="button"
-                    className={styles.secondary}
-                    aria-pressed={!!flagged[detail.id]}
-                    onClick={() =>
-                      setFlagged({
-                        ...flagged,
-                        [detail.id]: !flagged[detail.id],
-                      })
-                    }
-                  >
-                    {flagged[detail.id] ? 'Flagged as outdated' : 'Flag as outdated'}
-                  </button>
-                </div>
-              )}
-
-              <div className={styles.links}>
-                <span className={styles.linksTitle}>Used in the same conversations as</span>
-                {neighbours(detail.id).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={styles.linkRow}
-                    onClick={() => {
-                      setSelected(id)
-                      setDraftAssignee(null)
-                    }}
-                  >
-                    <span>{byId[id].title}</span>
-                    {chip(byId[id])}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <h2 id="kb-detail-title" className={styles.h2}>
-                Pick an article
-              </h2>
-              <span className={styles.what}>Start with the missing ones: each was searched by the agent, found nothing, and sent the customer to a person.</span>
-            </>
-          )}
-        </aside>
+        {!alone && side}
       </div>
 
       <p className={styles.footnote}>The article editor itself is not part of this prototype: it is about supervising the agent.</p>

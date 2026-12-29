@@ -136,7 +136,7 @@ export function computeOverview(all: Conversation[], range: DayRange, granularit
   const kpis: Kpi[] = [
     { id: 'volume', label: 'Conversations', value: now.total.toLocaleString('en-GB'), delta: `${signed(volumeChange * 100, 0)}%`, trend: 'neutral' },
     { id: 'resolved', label: 'Resolved by the agent', value: pct(now.resolvedRate), delta: `${signed((now.resolvedRate - before.resolvedRate) * 100)} pts`, trend: trend(now.resolvedRate - before.resolvedRate, true) },
-    { id: 'handed', label: 'Handed to a human', value: pct(now.handedRate), delta: `${signed((now.handedRate - before.handedRate) * 100)} pts`, trend: trend(now.handedRate - before.handedRate, false) },
+    { id: 'handed', label: 'Handed to a person', value: pct(now.handedRate), delta: `${signed((now.handedRate - before.handedRate) * 100)} pts`, trend: trend(now.handedRate - before.handedRate, false) },
     { id: 'firstReply', label: 'Median first reply', value: `${Math.round(now.firstReply)} s`, delta: `${signed(now.firstReply - before.firstReply, 0)} s`, trend: trend(now.firstReply - before.firstReply, false) },
     { id: 'rating', label: 'Customer rating', value: `${now.rating.toFixed(1)} / 5`, delta: signed(now.rating - before.rating), trend: trend(now.rating - before.rating, true) },
   ]

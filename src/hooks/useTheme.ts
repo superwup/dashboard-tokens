@@ -1,3 +1,4 @@
+import { readStored, store } from '../data/storage.ts'
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'contrast' | 'dark'
@@ -16,7 +17,7 @@ export const NEXT_THEME: Record<Theme, Theme> = { light: 'contrast', contrast: '
 const KEY = 'comptoir-theme'
 
 function initialTheme(): Theme {
-  const saved = localStorage.getItem(KEY)
+  const saved = readStored(KEY)
   return THEMES.includes(saved as Theme) ? (saved as Theme) : 'light'
 }
 
@@ -32,7 +33,7 @@ export function useTheme() {
     const root = document.documentElement
     root.classList.add('theming')
     window.setTimeout(() => root.classList.remove('theming'), 650)
-    localStorage.setItem(KEY, next)
+    store(KEY, next)
     setTheme(next)
   }
   return { theme, change }

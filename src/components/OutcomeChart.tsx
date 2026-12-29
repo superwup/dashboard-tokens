@@ -3,8 +3,8 @@ import type { ChartBucket } from '../data/metrics.ts'
 import styles from './OutcomeChart.module.css'
 
 const SERIES = [
-  { key: 'resolved', label: 'Resolved by agent', className: styles.resolved },
-  { key: 'handedOff', label: 'Handed to a human', className: styles.handedOff },
+  { key: 'resolved', label: 'Resolved by the agent', className: styles.resolved },
+  { key: 'handedOff', label: 'Handed to a person', className: styles.handedOff },
   { key: 'abandoned', label: 'Abandoned', className: styles.abandoned },
 ] as const
 
@@ -38,7 +38,7 @@ export function OutcomeChart({ buckets, unit }: { buckets: ChartBucket[]; unit: 
   const handed = buckets.map((b) => b.handedOff)
   const summary =
     `Stacked bars of conversations per ${unit}, from ${buckets[0]?.label} to ${buckets.at(-1)?.label}. ` +
-    `The agent resolves most conversations; handovers to humans range from ${Math.min(...handed)} to ${Math.max(...handed)} per ${unit}.`
+    `The agent resolves most conversations; handovers to a person range from ${Math.min(...handed)} to ${Math.max(...handed)} per ${unit}.`
   // At most about six labels, so they never overlap.
   const step = Math.max(1, Math.ceil(buckets.length / 6))
   // Each bar keeps a minimum width; the chart scrolls sideways only past that.

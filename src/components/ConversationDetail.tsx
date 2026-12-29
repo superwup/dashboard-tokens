@@ -3,7 +3,7 @@ import { detailsFor } from '../data/details.ts'
 import { clock } from '../data/status.ts'
 import type { Conversation } from '../data/types.ts'
 import { DECISION_TEXT, type Decision } from '../state/console.ts'
-import { CheckIcon, CloseIcon } from './Icons.tsx'
+import { CheckIcon, ChevronIcon, CloseIcon } from './Icons.tsx'
 import styles from './ConversationDetail.module.css'
 
 interface ConversationDetailProps {
@@ -11,13 +11,17 @@ interface ConversationDetailProps {
   decision?: Decision
   threshold: number
   onDecide: (decision: Decision) => void
-  onClose: () => void
+  /** Left out when the detail fills the screen: the toolbar already leads back to the list. */
+  onClose?: () => void
+  /** The next conversation that waits for a decision, offered once this one is decided. */
+  next?: Conversation
+  onNext: (id: string) => void
 }
 
 type Mode = 'idle' | 'editing' | 'instructing'
 
 /** Beside the list: why the agent stopped, its unsent reply, and what a person can do. */
-export function ConversationDetail({ conversation: c, decision, threshold, onDecide, onClose }: ConversationDetailProps) {
+export function ConversationDetail({ conversation: c, decision, threshold, onDecide, onClose, next, onNext }: ConversationDetailProps) {
   const details = detailsFor(c)
   const [mode, setMode] = useState<Mode>('idle')
   const [text, setText] = useState('')
@@ -36,14 +40,16 @@ export function ConversationDetail({ conversation: c, decision, threshold, onDec
           <span className={styles.meta}>
             {c.id} · {plan}
           </span>
-          <h2 id="detail-title" className={styles.title}>
+          <h2 id="detail-title" tabIndex={-1} className={styles.title}>
             {c.customer.name}
           </h2>
           <span className={styles.topic}>{c.topic}</span>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close details" className={styles.close}>
-          <CloseIcon />
-        </button>
+        {onClose && (
+          <button type="button" onClick={onClose} aria-label="Close details" className={styles.close}>
+            <CloseIcon />
+          </button>
+        )}
       </header>
 
       {needsDecision && (
@@ -131,6 +137,12 @@ export function ConversationDetail({ conversation: c, decision, threshold, onDec
             {decision.instruction && <q className={styles.instruction}>{decision.instruction}</q>}
           </span>
         </div>
+      )}
+      {decision && next && (
+        <button type="button" className={styles.next} onClick={() => onNext(next.id)}>
+          Next decision: {next.customer.name}
+          <ChevronIcon />
+        </button>
       )}
 
       {c.handoff?.status === 'with_person' && (
