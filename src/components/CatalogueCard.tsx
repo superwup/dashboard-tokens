@@ -24,7 +24,7 @@ export function CatalogueCard({ agent, selected, onToggle }: Props) {
   return (
     <article className={styles.card} aria-label={agent.name}>
       <div className={styles.top}>
-        <span className={styles.mono} data-need={agent.need} aria-hidden="true">
+        <span className={styles.mono} aria-hidden="true">
           {agent.mono}
         </span>
         <div className={styles.titles}>

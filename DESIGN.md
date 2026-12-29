@@ -63,6 +63,7 @@ The console is drawn as a real macOS app: one grey across the window, a floating
 - **Agent blue**: work done by the agent, links, focus, the main action.
 - **Handover orange**: anything that waits for a person, and confidence under the threshold.
 - **Green** and **red**: a good change or a success; an error or a figure to worry about.
+- **Neutral**: categories, such as the initials of a Marketplace agent. A category never takes a state colour.
 - Three themes (light, high contrast, dark) map the same roles to their own palette.
 
 **The Two Hands Rule.** Blue is the agent, orange is the person. A confidence bar is orange below the threshold and blue above it, on every screen.
