@@ -7,7 +7,7 @@ export function KpiCard({ kpi }: { kpi: Kpi }) {
       <dt className={styles.label}>{kpi.label}</dt>
       <dd className={styles.value}>{kpi.value}</dd>
       <dd className={styles.delta}>
-        <span className={styles[kpi.trend]}>{kpi.delta}</span> vs previous period
+        <span className={styles[kpi.trend]}>{kpi.delta}</span> <span className={styles.versus}>vs previous period</span>
       </dd>
     </div>
   )

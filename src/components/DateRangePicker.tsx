@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DAY, FIRST_DAY, TODAY, formatDay, rangeDays, type DayRange } from '../data/metrics.ts'
+import { COMPACT, useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { CalendarIcon, ChevronIcon } from './Icons.tsx'
 import styles from './DateRangePicker.module.css'
 
@@ -23,6 +24,7 @@ type Field = 'from' | 'to'
 
 /**
  * A custom date range: Start and End fields, two months side by side.
+ * On a small screen it rises from the bottom, one month at a time.
  * Nothing changes on the page until Apply.
  */
 export function DateRangePicker({ value, custom, onChange }: Props) {
@@ -30,6 +32,9 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
   const [from, setFrom] = useState(value.from)
   const [to, setTo] = useState<number | null>(value.to)
   const [month, setMonth] = useState(LAST_MONTH - 1)
+  const compact = useMediaQuery(COMPACT)
+  // The latest month the left (or only) calendar can show.
+  const lastStart = compact ? LAST_MONTH : LAST_MONTH - 1
   const root = useRef<HTMLDivElement>(null)
 
   const close = () => setField(null)
@@ -37,7 +42,7 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
     if (field) return setField(field === which ? null : which)
     setFrom(value.from)
     setTo(value.to)
-    setMonth(Math.max(FIRST_MONTH, LAST_MONTH - 1))
+    setMonth(compact ? monthIndex(which === 'from' ? value.from : value.to) : Math.max(FIRST_MONTH, lastStart))
     setField(which)
   }
 
@@ -76,9 +81,9 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
   const end = to ?? from
   const hint =
     field === 'from'
-      ? 'Click the first day of the range'
+      ? 'Choose the first day'
       : to === null
-        ? 'Now click the last day'
+        ? 'Now choose the last day'
         : `${plural(rangeDays({ from, to }))} selected · data from ${formatDay(FIRST_DAY)}`
 
   const renderMonth = (m: number) => {
@@ -179,11 +184,11 @@ export function DateRangePicker({ value, custom, onChange }: Props) {
             <button type="button" onClick={() => setMonth(month - 1)} disabled={month <= FIRST_MONTH} aria-label="Previous month" className={`${styles.nav} ${styles.prev}`}>
               <ChevronIcon direction="left" />
             </button>
-            <button type="button" onClick={() => setMonth(month + 1)} disabled={month + 1 >= LAST_MONTH} aria-label="Next month" className={`${styles.nav} ${styles.next}`}>
+            <button type="button" onClick={() => setMonth(month + 1)} disabled={month >= lastStart} aria-label="Next month" className={`${styles.nav} ${styles.next}`}>
               <ChevronIcon />
             </button>
             {renderMonth(month)}
-            {renderMonth(month + 1)}
+            {!compact && renderMonth(month + 1)}
           </div>
           <div className={styles.footer}>
             <span role="status" className={styles.hint}>

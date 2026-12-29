@@ -24,13 +24,27 @@
   vertical-align: top;
 }
 
+/* The whole row opens the conversation; the button stays the one thing to focus. */
+.row {
+  position: relative;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover:not([aria-selected='true']) {
+  background: var(--color-hover);
+}
+
 .right {
   text-align: right !important;
 }
 
 .row[aria-selected='true'] {
   background: var(--color-accent-soft);
-  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 /* A decided row stays in the list, quieter, with what was decided. */
@@ -112,44 +126,6 @@
   border: 1px solid var(--color-border);
 }
 
-.confidence {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-touch);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-muted);
-}
-
-.track {
-  position: relative;
-  width: 72px;
-  height: 6px;
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-pill);
-}
-
-.fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-}
-
-.fill[data-below] {
-  background: var(--color-handoff);
-}
-
-/* The handover threshold, on every bar. */
-.mark {
-  position: absolute;
-  top: -3px;
-  width: 2px;
-  height: 12px;
-  margin-left: -1px;
-  background: var(--color-text);
-}
-
 .flip {
   display: block;
   width: fit-content;
@@ -157,7 +133,7 @@
   padding: 2px 6px;
   border: 1px dashed currentColor;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -172,11 +148,13 @@
 .updated {
   white-space: nowrap;
   color: var(--color-text-muted);
-  line-height: var(--size-touch);
 }
 
-/* Phones: each row becomes a block, so nothing scrolls sideways. */
+/* Phones: who and when, then why it stopped and how sure the agent was. */
 @media (max-width: 700px) {
+  .scroll {
+    margin-inline: calc(-1 * var(--space-4));
+  }
   .table {
     min-width: 0;
   }
@@ -188,22 +166,25 @@
     clip-path: inset(50%);
   }
   .table tbody tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--color-border);
   }
   .table td {
-    display: block;
     padding: 0;
     border-bottom: 0;
   }
-  .table td:first-child {
-    flex-basis: 100%;
+  .table td:nth-child(4) {
+    grid-area: 1 / 2;
+    font-size: var(--font-size-xs);
   }
-  .table td:last-child {
-    margin-left: auto;
+  .table td:nth-child(3) {
+    align-self: center;
+    text-align: right;
+  }
+  .open {
+    min-height: 0;
   }
 }

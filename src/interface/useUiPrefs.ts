@@ -16,6 +16,16 @@ function savedPrefs(): UiPrefs {
   }
 }
 
+/** Text sizes picked here grow on phones like the default ones do (tokens/compact.json). */
+const STEP: Record<string, string> = {
+  '--font-size-xs': 'label',
+  '--font-size-s': 'text',
+  '--font-size-m': 'text',
+  '--font-size-section': 'text',
+  '--font-size-title': 'title',
+}
+const onDevice = (name: string, value: string) => (STEP[name] ? `calc(${value} + var(--font-step-${STEP[name]}))` : value)
+
 const diff = (a: UiPrefs, b: UiPrefs) => UI_KEYS.filter((k) => a[k] !== b[k]).length
 
 /**
@@ -30,7 +40,7 @@ export function useUiPrefs(theme: Theme) {
   useEffect(() => {
     const root = document.documentElement
     const vars = tokenOverrides(prefs, theme)
-    for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value)
+    for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, onDevice(name, value))
     root.dataset.sideTone = prefs.sideTone
     root.dataset.sideActive = prefs.sideActive
     return () => {

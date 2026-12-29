@@ -134,13 +134,13 @@
   overflow: hidden;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   .levelsBlock {
     position: static;
   }
 
-  .levels {
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  .levelName {
+    white-space: normal;
   }
 }
 
@@ -215,7 +215,37 @@
 
 .row[aria-selected='true'] {
   background: var(--color-accent-soft);
-  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+/* The detail under its row: same content as beside the table, spread over the width it has. */
+.inlineRow > td {
+  white-space: normal !important;
+}
+
+.row[aria-selected='true']:has(+ .inlineRow) > td {
+  border-bottom-color: transparent;
+}
+
+.inlineDetail {
+  padding: var(--space-1) 0 var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4) var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 1021px) {
+  .inlineDetail .impact {
+    grid-column: span 2;
+  }
+}
+
+/* On a phone the effect comes first, right under the level that was just changed. */
+@media (max-width: 1020px) {
+  .inlineDetail .impact {
+    order: -1;
+    border-top: 0;
+  }
 }
 
 .actionName {
@@ -271,17 +301,17 @@
   gap: 2px;
   padding: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .opt {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 30px;
+  min-height: var(--size-segment);
   padding: 0 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
@@ -373,10 +403,10 @@
   gap: var(--space-2) var(--space-3);
 }
 
+/* The answer to "what would this change?": a rule above it, not one more box in the card. */
 .impact {
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-m);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -526,14 +556,6 @@
   outline-color: var(--color-bg);
 }
 
-/* When the detail wraps under the table, it takes the full width and stops following the scroll. */
-@media (max-width: 1360px) {
-  .detail {
-    position: static;
-    max-width: none;
-  }
-}
-
 /* Phones: each action becomes a block (name, risk, then the levels), so nothing scrolls sideways. */
 @media (max-width: 700px) {
   .table {
@@ -564,13 +586,117 @@
 
   .table td:last-child {
     width: auto;
+    white-space: normal;
   }
 
-  .table .seg {
-    flex-wrap: wrap;
+  .table .inlineRow {
+    padding-top: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .row:has(+ .inlineRow) {
+    border-bottom: 0 !important;
+  }
+
+  .inlineRow > td {
+    padding-inline: var(--space-4) !important;
   }
 
   .risk {
     min-width: 0;
+  }
+
+  /* Five even columns: the levels keep their order on one line, and locks sit above their label. */
+  .table .row .seg {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: var(--space-2);
+  }
+
+  .table .row .opt {
+    position: relative;
+    justify-content: center;
+    padding: 0;
+    font-size: var(--font-size-2xs);
+    letter-spacing: -0.02em;
+  }
+
+  .table .row .opt svg {
+    position: absolute;
+    top: 3px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .table .row .opt:has(svg) {
+    padding-top: 8px;
+  }
+
+  /* The legend reads as a scale, one level per line. */
+  .levels {
+    grid-template-columns: 1fr;
+    gap: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+  }
+
+  .level {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .level + .level {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .meter {
+    grid-row: 1 / 3;
+  }
+
+  .levelName {
+    margin: 0;
+  }
+
+  .levelsBlock {
+    padding-block: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 0;
+  }
+
+  .fixed,
+  .identity,
+  .history {
+    padding: var(--space-4);
+  }
+
+  .actionName {
+    min-height: var(--size-touch);
+    align-self: stretch;
+  }
+
+  .undo {
+    min-height: var(--size-touch);
+  }
+
+  .pending {
+    bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  }
+
+  .pendingActions {
+    flex: 1 0 100%;
+  }
+
+  .pendingActions > button {
+    flex: 1 1 0;
   }
 }

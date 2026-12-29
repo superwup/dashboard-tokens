@@ -59,14 +59,14 @@
   padding: 2px;
   gap: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .miniSeg button {
-  min-height: 28px;
+  min-height: var(--size-segment);
   padding: 0 14px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--font-size-s);
@@ -95,8 +95,23 @@
 .kpis {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+/* Not enough width for five: three, then two, so none is left alone on its line. */
+@media (max-width: 1190px) {
+  .kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .kpis > * {
+    grid-column: span 2;
+  }
+
+  .kpis > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
 }
 
 .row {
@@ -137,4 +152,46 @@
 
 .primary:hover {
   color: var(--color-surface);
+}
+
+/* Phones: the menu bar already stays on screen, so the page header scrolls away with the page. */
+@media (max-width: 1020px) {
+  .header {
+    position: static;
+    min-height: 0;
+    padding-block: var(--space-2) 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-bottom: 0;
+  }
+
+  .subtitle + .subtitle {
+    margin-top: var(--space-1);
+  }
+
+  .controls {
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 600px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  .kpis > :nth-child(n) {
+    grid-column: auto;
+  }
+
+  .kpis > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .controls {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

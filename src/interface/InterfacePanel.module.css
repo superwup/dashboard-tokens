@@ -417,7 +417,7 @@
   color: var(--color-surface);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1020px) {
   .panel {
     flex-basis: 100%;
     width: 100%;

@@ -186,7 +186,7 @@
 
 .section {
   padding: 14px 10px 4px;
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
 }
@@ -353,7 +353,7 @@
 }
 
 .select {
-  min-height: 30px;
+  min-height: var(--size-control);
   padding: 0 var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
@@ -367,7 +367,7 @@
   padding: 2px;
   gap: 2px;
   background: var(--color-seg-track);
-  border-radius: 9px;
+  border-radius: calc(var(--radius-s) + 1px);
 }
 
 .segOpt {
@@ -376,10 +376,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
+  min-height: var(--size-segment);
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -504,15 +504,18 @@
 }
 
 /* Narrow screens: a compact bar at the top; the menu opens under it. */
-@media (max-width: 800px) {
+@media (max-width: 1020px) {
   .sidebar,
   .sidebar[data-collapsed] {
     flex-basis: calc(100% - 2 * var(--space-2));
     width: auto;
     height: auto;
-    position: static;
-    overflow: visible;
-    margin: var(--space-2);
+    max-height: calc(100dvh - 2 * var(--space-2));
+    position: sticky;
+    top: max(var(--space-2), env(safe-area-inset-top));
+    z-index: 9;
+    overflow: hidden auto;
+    margin: max(var(--space-2), env(safe-area-inset-top)) var(--space-2) var(--space-2);
     padding: var(--space-2) var(--space-3);
     gap: var(--space-3);
   }
@@ -526,6 +529,27 @@
   .top {
     flex-wrap: nowrap;
     justify-content: space-between;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Open, the menu covers the page instead of pushing it: the bar's height is kept below. */
+  .sidebar[data-open] {
+    position: fixed;
+    inset: max(var(--space-2), env(safe-area-inset-top)) var(--space-2) auto;
+    margin: 0;
+    background: var(--color-surface);
+  }
+
+  .sidebar[data-open] + main {
+    margin-top: calc(var(--size-touch) + 4 * var(--space-2) + 2px);
+  }
+
+  .demo {
+    flex: 1 1 160px;
   }
 
   .menuButton {
@@ -568,8 +592,8 @@
   }
 
   .segOpt {
-    width: var(--size-touch);
-    min-height: 40px;
+    width: 48px;
+    min-height: var(--size-segment);
     flex: none;
   }
 }

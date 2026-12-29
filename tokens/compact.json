@@ -1,0 +1,28 @@
+{
+  "$description": "Same names as base.json, at iOS sizes. Applied up to 1020 px (phones, and tablets held upright), where the menu becomes a bar and fingers replace the pointer.",
+  "font": {
+    "size": {
+      "$type": "dimension",
+      "2xs": { "$value": "12px" },
+      "xs": { "$value": "13px" },
+      "s": { "$value": "15px" },
+      "m": { "$value": "16px" },
+      "l": { "$value": "19px" },
+      "xl": { "$value": "22px" },
+      "2xl": { "$value": "26px" },
+      "title": { "$value": "22px" },
+      "section": { "$value": "19px" }
+    },
+    "step": {
+      "$type": "dimension",
+      "label": { "$value": "1px" },
+      "text": { "$value": "2px" },
+      "title": { "$value": "5px" }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": { "$value": "44px", "$description": "Buttons and fields, at finger size" },
+    "segment": { "$value": "40px" }
+  }
+}

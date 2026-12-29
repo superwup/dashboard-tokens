@@ -13,6 +13,7 @@ import { ReasonList } from '../components/ReasonList.tsx'
 import { EmptyState, ErrorState } from '../components/States.tsx'
 import { ChatIcon } from '../components/Icons.tsx'
 import { PeriodPicker } from '../components/HeaderControls.tsx'
+import { useConsoleState } from '../state/console.ts'
 import styles from './Overview.module.css'
 
 interface OverviewProps {
@@ -40,11 +41,18 @@ export function Overview({ demo }: OverviewProps) {
   }
 
   const key = `${range.from}-${range.to}|${granularity}|${demo}`
+  const { decisions } = useConsoleState()
   const { load, retry } = useRequest(key, (signal) => fetchOverview(range, granularity, demo, signal))
   const note =
     `${period ? '' : 'Custom range · '}${formatDay(range.from)} to ${formatDay(range.to)} · ` +
-    `${period ? `compared with the previous ${days} days` : `${days} ${days === 1 ? 'day' : 'days'} · compared with the ${days} days before`} · ` +
-    `one bar per ${granularity}`
+    `${period ? `compared with the previous ${days} days` : `${days} ${days === 1 ? 'day' : 'days'} · compared with the ${days} days before`}`
+
+  const queue = load.status === 'ready' ? load.data.queue : []
+  const toDecide = queue.filter((c) => c.handoff?.status === 'waiting' && !decisions[c.id]).length
+  const inProgress = queue.filter((c) => c.handoff?.status === 'with_person').length
+  const queueNote =
+    `${toDecide === 0 ? 'Nothing needs your decision' : `${toDecide} ${toDecide === 1 ? 'needs' : 'need'} your decision`}` +
+    `${inProgress ? `, ${inProgress} already with a colleague` : ''}. Oldest first.`
 
   return (
     <>
@@ -98,6 +106,19 @@ export function Overview({ demo }: OverviewProps) {
             ))}
           </dl>
 
+          {/* Before the trends: what a person can act on now. */}
+          <Card
+            title="Waiting for a person"
+            description={queueNote}
+            action={
+              <a href="#/conversations" className={styles.seeAll}>
+                Open in Conversations
+              </a>
+            }
+          >
+            <HandoffQueue queue={queue} />
+          </Card>
+
           <div className={styles.row}>
             <Card
               title="Who closed each conversation"
@@ -129,22 +150,10 @@ export function Overview({ demo }: OverviewProps) {
             >
               <OutcomeChart buckets={load.data.buckets} unit={granularity} />
             </Card>
-            <Card title="Why the agent handed over" description="Share of handed-off conversations" className={styles.narrow}>
+            <Card title="Why the agent handed over" description="Share of conversations handed over" className={styles.narrow}>
               <ReasonList reasons={load.data.reasons} />
             </Card>
           </div>
-
-          <Card
-            title="Waiting for a person"
-            description="Oldest first. Confidence shows how sure the agent was before it handed over."
-            action={
-              <a href="#/conversations" className={styles.seeAll}>
-                Open in Conversations
-              </a>
-            }
-          >
-            <HandoffQueue queue={load.data.queue} />
-          </Card>
         </div>
       )}
     </>

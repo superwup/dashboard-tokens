@@ -2,6 +2,7 @@ import { NOW } from '../data/generate.ts'
 import { ago, flipsAt, rowStatus, STATUS_LABEL } from '../data/status.ts'
 import { HANDOFF_REASON_SHORT, type Conversation } from '../data/types.ts'
 import { DECISION_LABEL, type Decision } from '../state/console.ts'
+import { ConfidenceBar } from './ConfidenceBar.tsx'
 import { CheckIcon } from './Icons.tsx'
 import styles from './ConversationList.module.css'
 
@@ -18,7 +19,7 @@ export function ConversationList({ rows, selectedId, decisions, applied, preview
   return (
     <div className={styles.scroll}>
       <table className={styles.table}>
-        <caption className="visually-hidden">Conversations. Select a customer to open the details beside the list.</caption>
+        <caption className="visually-hidden">Conversations. Select a customer to open the details.</caption>
         <thead>
           <tr>
             <th scope="col">Customer and topic</th>
@@ -34,11 +35,10 @@ export function ConversationList({ rows, selectedId, decisions, applied, preview
             const status = rowStatus(c)
             const decision = decisions[c.id]
             const flip = flipsAt(c, applied, preview)
-            const below = c.confidence < preview
             return (
               <tr key={c.id} aria-selected={c.id === selectedId} data-decided={decision ? true : undefined} className={styles.row}>
                 <td>
-                  <button type="button" onClick={() => onOpen(c.id)} className={styles.open} aria-current={c.id === selectedId || undefined}>
+                  <button type="button" data-row={c.id} onClick={() => onOpen(c.id)} className={styles.open} aria-current={c.id === selectedId || undefined}>
                     <span className={styles.customer}>{c.customer.name}</span>
                     <span className={styles.topic}>{c.topic}</span>
                   </button>
@@ -51,13 +51,7 @@ export function ConversationList({ rows, selectedId, decisions, applied, preview
                   <span className={styles.reason}>{c.handoff ? HANDOFF_REASON_SHORT[c.handoff.reason] : 'No handover'}</span>
                 </td>
                 <td>
-                  <span className={styles.confidence}>
-                    <span aria-hidden="true" className={styles.track}>
-                      <span className={styles.fill} data-below={below || undefined} style={{ width: `${c.confidence}%` }} />
-                      <span className={styles.mark} style={{ left: `${preview}%` }} />
-                    </span>
-                    {c.confidence}%
-                  </span>
+                  <ConfidenceBar value={c.confidence} threshold={preview} />
                   {flip && (
                     <span className={styles.flip} data-flip={flip}>
                       {flip === 'to_person' ? 'Would go to a person' : 'Would stay with the agent'}

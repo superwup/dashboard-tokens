@@ -24,7 +24,7 @@ const PRICE_TABS: { id: PriceFilter; label: string }[] = [
   { id: 'paid', label: 'Paid' },
 ]
 
-const CONFIRM: Record<AgentAction, (a: MarketAgent) => string> = {
+const CONFIRM: Record<Exclude<AgentAction, 'settings'>, (a: MarketAgent) => string> = {
   trial: (a) => `${a.name}: trial requested. It starts once the agent is ready.`,
   add: (a) => `${a.name} added. It starts once an admin confirms.`,
   cancel: (a) =>
@@ -34,7 +34,6 @@ const CONFIRM: Record<AgentAction, (a: MarketAgent) => string> = {
   remind: (a) => (a.status.kind === 'approval' ? `Reminder sent to ${a.status.approver}.` : 'Reminder sent.'),
   remove: (a) => `${a.name} removed. Your other agents are unchanged.`,
   support: () => 'Support has the activation log and will reply within one working day.',
-  settings: (a) => `${a.name}: its settings live in Agent settings.`,
 }
 
 const matches = (a: MarketAgent, q: string) =>
@@ -91,12 +90,24 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
   const featured = agents.filter((a) => a.featured)
   const owned = agents.filter(isOwned)
   const filtering = !!q || !!need || price !== 'all'
+  // The picks are already on screen just above: the list below goes on from there.
+  const listed = filtering ? shown : shown.filter((a) => !a.featured)
+  const failed = owned.filter((a) => a.status.kind === 'failed')
+  const approvals = owned.filter((a) => a.status.kind === 'approval')
+  const attention = [
+    ...failed.map((a) => `${a.name} could not be activated`),
+    ...approvals.map((a) => `${a.name} waits for approval`),
+  ]
 
   const toggle = (id: string) => setSelection((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
   const chosen = agents.filter((a) => selection.includes(a.id))
   const paidChosen = chosen.filter((a) => a.price !== null)
   const monthly = paidChosen.reduce((sum, a) => sum + (a.price ?? 0), 0)
   const onAction = (id: string, action: AgentAction) => {
+    if (action === 'settings') {
+      window.location.hash = '#/settings'
+      return
+    }
     const agent = agents.find((a) => a.id === id)
     if (agent) setMessage(CONFIRM[action](agent))
   }
@@ -108,15 +119,31 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
 
   return (
     <div className={styles.page}>
-      <p role="status" className={message ? styles.toast : 'visually-hidden'}>
-        {message}
-      </p>
-
       <label className={styles.search}>
         <SearchIcon />
         <span className="visually-hidden">Search agents</span>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search agents or tasks, for example “VAT” or “reminders”" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or by task" />
       </label>
+
+      {attention.length > 0 && !filtering && (
+        <button
+          type="button"
+          className={styles.attention}
+          onClick={() => {
+            const title = document.getElementById(`agent-${(failed[0] ?? approvals[0]).id}`)
+            title?.scrollIntoView({ block: 'center' })
+            title?.focus({ preventScroll: true })
+          }}
+        >
+          <span>
+            <strong>
+              {attention.length} of your {owned.length} agents {attention.length === 1 ? 'needs' : 'need'} attention.
+            </strong>{' '}
+            {attention.join('; ')}.
+          </span>
+          <span className={styles.attentionGo}>See your agents</span>
+        </button>
+      )}
 
       <section aria-labelledby="mk-needs">
         <h2 id="mk-needs" className={styles.h2}>
@@ -164,10 +191,10 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
       <section aria-labelledby="mk-all">
         <div className={styles.bar}>
           <h2 id="mk-all" className={styles.h2}>
-            {need ? NEEDS.find((n) => n.id === need)?.title : 'All agents'}
+            {need ? NEEDS.find((n) => n.id === need)?.title : filtering ? 'All agents' : 'More agents'}
           </h2>
           <span className={styles.count}>
-            Showing {shown.length} of {agents.length}
+            {filtering ? `Showing ${shown.length} of ${agents.length}` : `${listed.length} more, ${agents.length} in all`}
           </span>
         </div>
         <div className={styles.tools}>
@@ -192,9 +219,9 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
             </button>
           )}
         </div>
-        {shown.length > 0 ? (
+        {listed.length > 0 ? (
           <div className={styles.grid}>
-            {shown.map((a) => (
+            {listed.map((a) => (
               <CatalogueCard key={a.id} agent={a} selected={selection.includes(a.id)} onToggle={toggle} />
             ))}
           </div>
@@ -227,23 +254,36 @@ function Catalogue({ agents }: { agents: MarketAgent[] }) {
         </div>
       </section>
 
-      {chosen.length > 0 && (
-        <div className={styles.selection} role="region" aria-label="Your selection">
-          <div>
-            <strong>
-              {chosen.length} {chosen.length === 1 ? 'agent' : 'agents'} selected
-            </strong>
-            <span>
-              {paidChosen.length > 0
-                ? `€0 today · then €${monthly}/mo excl. VAT after the ${paidChosen.length > 1 ? 'trials' : 'trial'}`
-                : '€0 · free agents only'}
-            </span>
-          </div>
-          <button type="button" className={styles.review} onClick={() => setMessage('This prototype stops before checkout. Nothing has been added or charged.')}>
-            Review selection
-          </button>
+      {/* Feedback and selection stay in view: the action that triggers them can be anywhere on the page. */}
+      <div className={styles.dock}>
+        <div role="status">
+          {message && (
+            <p className={styles.toast}>
+              {message}
+              <button type="button" onClick={() => setMessage('')} className={styles.dismiss}>
+                Dismiss
+              </button>
+            </p>
+          )}
         </div>
-      )}
+        {chosen.length > 0 && (
+          <div className={styles.selection} role="region" aria-label="Your selection">
+            <div>
+              <strong>
+                {chosen.length} {chosen.length === 1 ? 'agent' : 'agents'} selected
+              </strong>
+              <span>
+                {paidChosen.length > 0
+                  ? `€0 today · then €${monthly}/mo excl. VAT after the ${paidChosen.length > 1 ? 'trials' : 'trial'}`
+                  : '€0 · free agents only'}
+              </span>
+            </div>
+            <button type="button" className={styles.review} onClick={() => setMessage('This prototype stops before checkout. Nothing has been added or charged.')}>
+              Review selection
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

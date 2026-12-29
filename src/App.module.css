@@ -4,6 +4,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+  /* On a short page, the menu bar and the page stay together at the top. */
+  align-content: flex-start;
   background: var(--color-bg);
 }
 

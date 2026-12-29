@@ -12,6 +12,11 @@ const builds = [
     selector: ':root',
   },
   {
+    source: ['tokens/compact.json'],
+    file: 'compact.css',
+    selector: ['@media (max-width: 1020px)', ':root'],
+  },
+  {
     source: ['tokens/primitives/color.json', 'tokens/semantic/light.json'],
     file: 'theme-light.css',
     selector: ':root, [data-theme="light"]',

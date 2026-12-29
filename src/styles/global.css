@@ -21,6 +21,8 @@ body {
   font-size: var(--font-size-m);
   line-height: 1.45;
   letter-spacing: -0.003em;
+  /* No single word alone on the last line. */
+  text-wrap: pretty;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -34,8 +36,23 @@ h3 {
   letter-spacing: -0.012em;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 p {
   margin: 0;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+/* Focus moved by script or keyboard never lands under the sticky toolbar. */
+html {
+  scroll-padding: 104px 0 var(--space-7);
 }
 
 a {
@@ -135,4 +152,24 @@ select {
   background: var(--color-surface-raised);
   border-radius: var(--radius-s);
   animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* Below 16 px, iOS zooms the page when a field takes the focus. */
+@media (max-width: 1020px), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 1020px) {
+  html {
+    scroll-padding-top: 88px;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 }

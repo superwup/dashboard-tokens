@@ -43,3 +43,23 @@
   color: var(--color-text);
   font-weight: var(--font-weight-semibold);
 }
+
+/* Phones: two per row; the page header already says what the change compares with. */
+@media (max-width: 1020px) {
+  .kpi {
+    padding: var(--space-3) var(--space-4);
+    gap: 2px;
+  }
+
+  .label {
+    font-size: var(--font-size-xs);
+  }
+
+  .versus {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

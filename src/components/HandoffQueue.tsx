@@ -1,6 +1,8 @@
 import { NOW } from '../data/generate.ts'
 import type { Conversation } from '../data/types.ts'
 import { HANDOFF_REASON_SHORT } from '../data/types.ts'
+import { DECISION_LABEL, useConsoleState } from '../state/console.ts'
+import { ConfidenceBar } from './ConfidenceBar.tsx'
 import styles from './HandoffQueue.module.css'
 
 function waitingFor(iso: string) {
@@ -8,8 +10,13 @@ function waitingFor(iso: string) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
 }
 
-/** Conversations the agent handed over and no person has picked up yet. */
+/** Conversations a person still owes an answer: a decision to take, or a reply a colleague has started. */
 export function HandoffQueue({ queue }: { queue: Conversation[] }) {
+  const { decisions, threshold } = useConsoleState()
+  const owner = (c: Conversation) => {
+    if (decisions[c.id]) return DECISION_LABEL[decisions[c.id].kind]
+    return c.handoff!.status === 'with_person' ? `With ${c.handoff!.assignee ?? 'a colleague'}` : null
+  }
   return (
     <div className={styles.scroll}>
       <table className={styles.table}>
@@ -26,7 +33,7 @@ export function HandoffQueue({ queue }: { queue: Conversation[] }) {
         </thead>
         <tbody>
           {queue.map((c) => (
-            <tr key={c.id}>
+            <tr key={c.id} className={styles.row}>
               <td>
                 <a href={`#/conversations/${c.id}`} className={styles.customer}>
                   {c.customer.name}
@@ -40,14 +47,12 @@ export function HandoffQueue({ queue }: { queue: Conversation[] }) {
                 <span className={styles.badge}>{HANDOFF_REASON_SHORT[c.handoff!.reason]}</span>
               </td>
               <td>
-                <span className={styles.confidence}>
-                  <span aria-hidden="true" className={styles.track}>
-                    <span className={styles.fill} style={{ width: `${c.confidence}%` }} />
-                  </span>
-                  {c.confidence}%
-                </span>
+                <ConfidenceBar value={c.confidence} threshold={threshold} />
               </td>
-              <td className={`${styles.right} ${styles.wait}`}>{waitingFor(c.handoff!.at)}</td>
+              <td className={`${styles.right} ${styles.wait}`}>
+                {waitingFor(c.handoff!.at)}
+                {owner(c) && <span className={styles.plan}>{owner(c)}</span>}
+              </td>
             </tr>
           ))}
         </tbody>
